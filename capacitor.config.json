@@ -1,0 +1,8 @@
+{
+  "appId": "com.salesinvest.app",
+  "appName": "نظام المبيعات والاستثمار",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
