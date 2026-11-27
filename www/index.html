@@ -180,6 +180,10 @@
     /* Responsive layout utilities */
     .block { display: block; }
     .hidden { display: none !important; }
+    @keyframes update-icon-spin {
+      to { transform: rotate(360deg); }
+    }
+    .update-checking .update-icon { animation: update-icon-spin 0.8s linear infinite; }
     .flex { display: flex; }
     .grid { display: grid; }
     .flex-col { flex-direction: column; }
@@ -393,6 +397,10 @@
         <button id="btnThemeToggle" type="button" class="btn btn-ghost btn-sm" onclick="toggleTheme()" aria-label="تبديل النمط">
           <span id="themeIcon">🌓</span>
           <span id="themeLabel">النمط</span>
+        </button>
+        <button id="btnCheckUpdates" type="button" class="btn btn-ghost btn-sm hidden" onclick="window.checkForAppUpdate(true)" aria-label="فحص التحديثات" title="فحص التحديثات">
+          <span class="update-icon" aria-hidden="true">↻</span>
+          <span>تحديث</span>
         </button>
       </div>
     </div>
@@ -5280,6 +5288,7 @@
       const badgeEl = document.getElementById('activeSalesAccountBadge');
       const logoutBtn = document.getElementById('btnSalesLogoutTop');
       const homeBtn = document.getElementById('btnHomeTop');
+      const updateBtn = document.getElementById('btnCheckUpdates');
       const topSubEl = document.getElementById('topSubtitle');
 
       if (badgeEl) {
@@ -5298,6 +5307,10 @@
       if (homeBtn) {
         if (navState.screen !== 'home') homeBtn.classList.remove('hidden');
         else homeBtn.classList.add('hidden');
+      }
+      if (updateBtn) {
+        if (session) updateBtn.classList.add('hidden');
+        else updateBtn.classList.remove('hidden');
       }
       if (topSubEl) {
         topSubEl.textContent = session
@@ -5328,6 +5341,9 @@
       else html = renderHomeScreen();
 
       root.innerHTML = html;
+      if (typeof window.setAppLoginScreenVisible === 'function') {
+        window.setAppLoginScreenVisible(Boolean(document.getElementById('salesAuthUsername')));
+      }
       notifyDue();
     }
 
@@ -5336,6 +5352,7 @@
       saveStore();
       renderApp();
     })();
+  </script>
   <script src="update-checker.js"></script>
 </body>
 </html>

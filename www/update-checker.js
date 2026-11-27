@@ -1,30 +1,69 @@
 (function () {
-  // عدّل هذه القيم لتطابق إصدار تطبيقك الحالي ورابط ملف version.json
   const CURRENT_VERSION_CODE = 1;
   const VERSION_JSON_URL =
-    "https://raw.githubusercontent.com/bskthtm286-source/1/main/version.json";
+    "https://raw.githubusercontent.com/bskthtm286-source/sales-investment-apk/main/version.json";
+  let loginScreenVisible = false;
+  let checkInProgress = null;
 
-  async function checkForUpdate() {
+  function showStatus(message) {
+    if (typeof window.showToast === "function") {
+      window.showToast(message);
+      return;
+    }
+    window.alert(message);
+  }
+
+  async function checkForUpdate(manual) {
+    const button = document.getElementById("btnCheckUpdates");
+    if (button) {
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+      button.classList.add("update-checking");
+    }
+
     try {
-      // منع الكاش لضمان قراءة أحدث نسخة من الملف
-      const urlWithNoCache = `${VERSION_JSON_URL}?t=${Date.now()}`;
-      const response = await fetch(urlWithNoCache, { cache: "no-store" });
-      if (!response.ok) return;
+      const request = checkInProgress || (async function () {
+        const urlWithNoCache = `${VERSION_JSON_URL}?t=${Date.now()}`;
+        const response = await fetch(urlWithNoCache, { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`فشل تحميل ملف الإصدار (${response.status})`);
+        }
 
-      const data = await response.json();
-      const latestCode = Number(data.version_code || 0);
+        const data = await response.json();
+        const latestCode = Number(data.version_code);
+        if (!Number.isFinite(latestCode)) {
+          throw new Error("ملف الإصدار لا يحتوي على رقم إصدار صالح");
+        }
 
-      if (latestCode > CURRENT_VERSION_CODE) {
-        showUpdateModal({
-          versionName: data.version_name || `الإصدار ${latestCode}`,
-          changelog: data.changelog || "يتوفر تحديث جديد للتطبيق.",
-          apkUrl: data.apk_url || "",
-          forceUpdate: Boolean(data.force_update),
-        });
+        if (latestCode > CURRENT_VERSION_CODE) {
+          showUpdateModal({
+            versionName: data.version_name || `الإصدار ${latestCode}`,
+            changelog: data.changelog || "يتوفر تحديث جديد للتطبيق.",
+            apkUrl: data.apk_url || "",
+            forceUpdate: Boolean(data.force_update),
+          });
+          return "update";
+        }
+        return "current";
+      })();
+      checkInProgress = request;
+
+      const result = await request;
+      if (manual && result === "current") {
+        showStatus("أنت على أحدث إصدار");
       }
+      return result;
     } catch (err) {
-      // تجاهل أخطاء الشبكة بصمت حتى لا يزعج المستخدم عند انقطاع الإنترنت
       console.warn("تعذر فحص التحديث:", err);
+      if (manual) showStatus("تعذر التحقق من التحديث. حاول مرة أخرى.");
+      return "unavailable";
+    } finally {
+      if (checkInProgress) checkInProgress = null;
+      if (button) {
+        button.disabled = false;
+        button.removeAttribute("aria-busy");
+        button.classList.remove("update-checking");
+      }
     }
   }
 
@@ -42,8 +81,8 @@
 
     const box = document.createElement("div");
     box.style.cssText = `
-      background: var(--bg-card, #ffffff);
-      color: var(--text-main, #1e293b);
+      background: var(--surface, #ffffff);
+      color: var(--ink, #1e293b);
       border-radius: 14px; padding: 22px; max-width: 380px; width: 100%;
       box-shadow: 0 12px 30px rgba(0,0,0,0.25); text-align: right;
     `;
@@ -79,13 +118,11 @@
     updateBtn.textContent = "تحديث الآن";
     updateBtn.style.cssText = `
       padding: 9px 18px; border-radius: 8px; border: none;
-      background: #2563eb; color: #fff; font-weight: 600;
+      background: #0d7a69; color: #fff; font-weight: 600;
       cursor: pointer; font-family: inherit;
     `;
     updateBtn.onclick = () => {
-      if (apkUrl) {
-        window.open(apkUrl, "_blank", "noopener,noreferrer");
-      }
+      if (apkUrl) window.open(apkUrl, "_blank", "noopener,noreferrer");
     };
     actions.appendChild(updateBtn);
 
@@ -96,9 +133,25 @@
     document.body.appendChild(overlay);
   }
 
+  window.checkForAppUpdate = function (manual) {
+    return checkForUpdate(Boolean(manual));
+  };
+
+  window.setAppLoginScreenVisible = function (visible) {
+    if (!visible) {
+      loginScreenVisible = false;
+      return;
+    }
+    if (loginScreenVisible) return;
+    loginScreenVisible = true;
+    checkForUpdate(false);
+  };
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", checkForUpdate);
+    document.addEventListener("DOMContentLoaded", function () {
+      window.setAppLoginScreenVisible(Boolean(document.getElementById("salesAuthUsername")));
+    });
   } else {
-    checkForUpdate();
+    window.setAppLoginScreenVisible(Boolean(document.getElementById("salesAuthUsername")));
   }
 })();
