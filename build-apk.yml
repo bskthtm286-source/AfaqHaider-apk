@@ -35,7 +35,7 @@ jobs:
           sed -i "s/versionCode [0-9]\+/versionCode $NEW_VERSION_CODE/" android/app/build.gradle
           echo "Updated versionCode to $NEW_VERSION_CODE"
 
-      - name: Generate keystore
+     - name: Generate and print Base64 keystore once
         env:
           STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -50,6 +50,10 @@ jobs:
             -alias "$KEY_ALIAS" \
             -keypass "$KEY_PASS" \
             -dname "CN=SalesInvestment, OU=App, O=Organization, L=City, ST=State, C=IQ"
+          echo "=== COPY BASE64 KEYSTORE BELOW ==="
+          base64 -w 0 android/app/release.keystore
+          echo ""
+          echo "=== END BASE64 KEYSTORE ==="
 
       - name: Build and sign release APK
         working-directory: android
