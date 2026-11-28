@@ -1,7 +1,7 @@
 (function () {
   const CURRENT_VERSION_CODE = 1;
   const VERSION_JSON_URL =
-    "https://raw.githubusercontent.com/bskthtm286-source/sales-investment-apk/main/version.json";
+"https://gist.githubusercontent.com/bskthtm286-source/b7be7a30eefd9f5482556074a6722b45/raw/4fcf48330bd76da7311fc2efda2d91b94ac150d7/version.json";
   let loginScreenVisible = false;
   let checkInProgress = null;
 
