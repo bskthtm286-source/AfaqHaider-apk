@@ -29,14 +29,46 @@ jobs:
       - name: Sync web files
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Bump Android versionCode
+        run: |
+          NEW_VERSION_CODE=$((10 + ${{ github.run_number }}))
+          sed -i "s/versionCode [0-9]\+/versionCode $NEW_VERSION_CODE/" android/app/build.gradle
+          echo "Updated versionCode to $NEW_VERSION_CODE"
+
+      - name: Decode persistent keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > android/app/release.keystore
+
+      - name: Build and sign release APK
         working-directory: android
+        env:
+          STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+          ALIGNED_APK="app/build/outputs/apk/release/app-release-aligned.apk"
+          SIGNED_APK="app/build/outputs/apk/release/app-release-signed.apk"
+          if [ -f "$UNSIGNED_APK" ]; then
+            "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks app/release.keystore \
+              --ks-pass "pass:$STORE_PASS" \
+              --ks-key-alias "$KEY_ALIAS" \
+              --key-pass "pass:$KEY_PASS" \
+              --out "$SIGNED_APK" \
+              "$ALIGNED_APK"
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            android/app/build/outputs/apk/release/app-release-signed.apk
+            android/app/build/outputs/apk/release/app-release.apk
