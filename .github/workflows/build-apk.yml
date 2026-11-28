@@ -29,12 +29,6 @@ jobs:
       - name: Sync web files
         run: npx cap sync android
 
-      - name: Bump Android versionCode
-        run: |
-          NEW_VERSION_CODE=$((10 + ${{ github.run_number }}))
-          sed -i "s/versionCode [0-9]\+/versionCode $NEW_VERSION_CODE/" android/app/build.gradle
-          echo "Updated versionCode to $NEW_VERSION_CODE"
-
       - name: Generate release keystore
         env:
           STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -51,6 +45,14 @@ jobs:
             -alias "$KEY_ALIAS" \
             -keypass "$KEY_PASS" \
             -dname "CN=SalesInvestment, OU=App, O=Organization, L=City, ST=State, C=IQ"
+
+      - name: Build and sign release APK
+        working-directory: android
+        env:
+          STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
           chmod +x gradlew
           ./gradlew assembleRelease
           BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
