@@ -19,61 +19,77 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
+
+      - name: Check web folder
+        run: |
+          test -f www/index.html || { echo "www/index.html not found"; ls -la; exit 1; }
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
       - name: Add Android platform
-        run: npx cap add android
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
 
       - name: Sync web files
         run: npx cap sync android
 
-      - name: Generate release keystore
-        env:
-          STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+      - name: Set versionCode
         run: |
-          keytool -genkeypair -v \
-            -keystore android/app/release.keystore \
-            -storetype PKCS12 \
-            -storepass "$STORE_PASS" \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -alias "$KEY_ALIAS" \
-            -keypass "$KEY_PASS" \
-            -dname "CN=SalesInvestment, OU=App, O=Organization, L=City, ST=State, C=IQ"
+          sed -i "s/versionCode [0-9]\+/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
 
-      - name: Build and sign release APK
+      - name: Decode keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          set -e
+          mkdir -p android/app
+          echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/release.keystore
+          keytool -list -keystore android/app/release.keystore \
+            -storepass "$STORE_PASS" > /dev/null
+
+      - name: Build release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Align, sign and verify APK
         working-directory: android
         env:
           STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASS: ${{ secrets.KEY_PASSWORD }}
         run: |
-          chmod +x gradlew
-          ./gradlew assembleRelease
+          set -e
           BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
-          UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
-          ALIGNED_APK="app/build/outputs/apk/release/app-release-aligned.apk"
-          SIGNED_APK="app/build/outputs/apk/release/app-release-signed.apk"
-          if [ -f "$UNSIGNED_APK" ]; then
-            "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
-            "$BUILD_TOOLS/apksigner" sign \
-              --ks app/release.keystore \
-              --ks-pass "pass:$STORE_PASS" \
-              --ks-key-alias "$KEY_ALIAS" \
-              --key-pass "pass:$KEY_PASS" \
-              --out "$SIGNED_APK" \
-              "$ALIGNED_APK"
-          fi
+          DIR="app/build/outputs/apk/release"
+          UNSIGNED="$DIR/app-release-unsigned.apk"
+          ALIGNED="$DIR/app-release-aligned.apk"
+          SIGNED="$DIR/app-release-signed.apk"
+
+          [ -f "$UNSIGNED" ] || { echo "Unsigned APK not found"; ls -R "$DIR"; exit 1; }
+
+          "$BUILD_TOOLS/zipalign" -p 4 "$UNSIGNED" "$ALIGNED"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks app/release.keystore \
+            --ks-pass "pass:$STORE_PASS" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --key-pass "pass:$KEY_PASS" \
+            --out "$SIGNED" \
+            "$ALIGNED"
+          "$BUILD_TOOLS/apksigner" verify "$SIGNED"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-apk
-          path: |
-            android/app/build/outputs/apk/release/app-release-signed.apk
-            android/app/build/outputs/apk/release/app-release.apk
+          path: android/app/build/outputs/apk/release/app-release-signed.apk
+          if-no-files-found: error
