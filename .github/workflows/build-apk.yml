@@ -35,19 +35,22 @@ jobs:
           sed -i "s/versionCode [0-9]\+/versionCode $NEW_VERSION_CODE/" android/app/build.gradle
           echo "Updated versionCode to $NEW_VERSION_CODE"
 
-      - name: Decode persistent keystore
-        env:
-          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: |
-          echo "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > android/app/release.keystore
-
-      - name: Build and sign release APK
-        working-directory: android
+      - name: Generate release keystore
         env:
           STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASS: ${{ secrets.KEY_PASSWORD }}
         run: |
+          keytool -genkeypair -v \
+            -keystore android/app/release.keystore \
+            -storetype PKCS12 \
+            -storepass "$STORE_PASS" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -alias "$KEY_ALIAS" \
+            -keypass "$KEY_PASS" \
+            -dname "CN=SalesInvestment, OU=App, O=Organization, L=City, ST=State, C=IQ"
           chmod +x gradlew
           ./gradlew assembleRelease
           BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
