@@ -47,8 +47,24 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/release.keystore
+          set -e
+          mkdir -p android/app
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/release.keystore
+          else
+            keytool -genkeypair -v \
+              -keystore android/app/release.keystore \
+              -alias "${KEY_ALIAS:-release-key}" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "$STORE_PASS" \
+              -keypass "${KEY_PASS:-$STORE_PASS}" \
+              -dname "CN=SalesApp, OU=Dev, O=SalesInvestment, L=Baghdad, S=Baghdad, C=IQ"
+          fi
           keytool -list -keystore android/app/release.keystore \
             -storepass "$STORE_PASS" > /dev/null
 
