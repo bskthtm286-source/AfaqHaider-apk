@@ -36,6 +36,11 @@ jobs:
 
       - name: Sync web files
         run: npx cap sync android
+      - name: Generate Android icons from custom image
+        run: |
+          mkdir -p assets
+          cp 7fdfc562ab8024d1df4* assets/icon.png || true
+          npx -y @capacitor/assets generate --android
 
       - name: Set versionCode
         run: |
