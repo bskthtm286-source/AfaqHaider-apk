@@ -4444,39 +4444,52 @@
   const payload = JSON.stringify(DB, null, 2);
   const filename = `sales-invest-v2-backup-${todayISO()}.json`;
 
-  if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
-    try {
-      const { Filesystem, Directory, Encoding } = window.Capacitor.Plugins || {};
-      const { Share } = window.Capacitor.Plugins || {};
+  try {
+    const cap = window.Capacitor;
+    const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+    const plugins = (cap && cap.Plugins) || {};
+    const Filesystem = plugins.Filesystem;
+    const Share = plugins.Share;
 
-      if (Filesystem) {
-        const saved = await Filesystem.writeFile({
-          path: filename,
-          data: payload,
-          directory: Directory.Documents,
-          encoding: Encoding.UTF8,
-          recursive: true
-        });
+    if (isNative && Filesystem && typeof Filesystem.writeFile === 'function') {
+      const saved = await Filesystem.writeFile({
+        path: filename,
+        data: payload,
+        directory: 'DOCUMENTS',
+        encoding: 'utf8',
+        recursive: true
+      });
 
-        try { localStorage.setItem(lastBackupKey(), String(Date.now())); } catch (_) {}
-        logAudit('system', 'تم تصدير نسخة احتياطية كاملة');
-
-        if (Share && saved && saved.uri) {
-          await Share.share({
-            title: filename,
-            text: 'نسخة احتياطية - نظام المبيعات والاستثمار',
-            url: saved.uri,
-            dialogTitle: 'حفظ أو مشاركة النسخة الاحتياطية'
-          });
+      try {
+        if (typeof lastBackupKey === 'function') {
+          localStorage.setItem(lastBackupKey(), String(Date.now()));
         }
-        showToast('تم حفظ النسخة الاحتياطية في مجلد Documents');
-        return;
+      } catch (_) {}
+
+      if (typeof logAudit === 'function') {
+        logAudit('system', 'تم تصدير نسخة احتياطية كاملة');
       }
-    } catch (err) {
-      console.error('Native backup export failed:', err);
-      showToast('تعذر حفظ النسخة الاحتياطية: ' + (err.message || 'تأكد من صلاحيات التخزين'));
+
+      if (Share && typeof Share.share === 'function' && saved && saved.uri) {
+        await Share.share({
+          title: filename,
+          text: 'نسخة احتياطية - نظام المبيعات والاستثمار',
+          url: saved.uri,
+          dialogTitle: 'حفظ أو مشاركة النسخة الاحتياطية'
+        });
+      }
+
+      if (typeof showToast === 'function') {
+        showToast('تم حفظ النسخة الاحتياطية في مجلد Documents');
+      }
       return;
     }
+  } catch (err) {
+    console.error('Native backup export failed:', err);
+    if (typeof showToast === 'function') {
+      showToast('تعذر حفظ النسخة الاحتياطية: ' + (err && err.message ? err.message : 'خطأ غير معروف'));
+    }
+    return;
   }
 
   if (typeof triggerDownload === 'function') {
@@ -4493,9 +4506,19 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  try { localStorage.setItem(lastBackupKey(), String(Date.now())); } catch (_) {}
-  logAudit('system', 'تم تصدير نسخة احتياطية كاملة');
-  showToast('تم تصدير النسخة الاحتياطية بنجاح');
+  try {
+    if (typeof lastBackupKey === 'function') {
+      localStorage.setItem(lastBackupKey(), String(Date.now()));
+    }
+  } catch (_) {}
+
+  if (typeof logAudit === 'function') {
+    logAudit('system', 'تم تصدير نسخة احتياطية كاملة');
+  }
+
+  if (typeof showToast === 'function') {
+    showToast('تم تصدير النسخة الاحتياطية بنجاح');
+  }
 }
 
     function importFullJSON(inputEl) {
