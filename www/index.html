@@ -4440,6 +4440,7 @@
       triggerDownload(`\ufeff${csvLines.join('\n')}`, filename, 'text/csv;charset=utf-8');
       logAudit('system', `تم تصدير جدول (${kind}) بصيغة CSV`);
       showToast('تم تصدير ملف CSV بنجاح');
+      }
    async function exportFullJSON() {
   const payload = JSON.stringify(DB, null, 2);
   const filename = `sales-invest-v2-backup-${todayISO()}.json`;
