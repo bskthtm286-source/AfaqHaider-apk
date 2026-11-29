@@ -28,6 +28,11 @@ jobs:
 
       - name: Sync web files
         run: npx cap sync android
+      - name: Generate Android icon
+        run: |
+          mkdir -p assets
+          cp 7fdfc562ab8024d1df4dcce45e815873d177eda966cd3f2cfba17734755fbcf5.png assets/icon.png
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#062612' --iconBackgroundColorDark '#062612'
 
       - name: Bump Android versionCode
         run: |
