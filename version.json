@@ -1,7 +1,7 @@
 {
-  "version_code": 30,
-  "version_name": "1.30",
-  "changelog": "توقيع ثابت للتطبيق وتحسين نظام التحديثات",
-  "apk_url": "https://github.com/bskthtm286-source/sales-investment-apk/releases/download/v1.30/app-release-signed.apk",
+  "version_code": 32,
+  "version_name": "1.32",
+  "changelog": "تحديث تلقائي إلى الإصدار 1.32",
+  "apk_url": "https://github.com/bskthtm286-source/sales-investment-apk/releases/download/v1.32/app-release-signed.apk",
   "force_update": false
 }
