@@ -4440,16 +4440,63 @@
       triggerDownload(`\ufeff${csvLines.join('\n')}`, filename, 'text/csv;charset=utf-8');
       logAudit('system', `تم تصدير جدول (${kind}) بصيغة CSV`);
       showToast('تم تصدير ملف CSV بنجاح');
-    }
+   async function exportFullJSON() {
+  const payload = JSON.stringify(DB, null, 2);
+  const filename = `sales-invest-v2-backup-${todayISO()}.json`;
 
-    function exportFullJSON() {
-      const payload = JSON.stringify(DB, null, 2);
-      triggerDownload(payload, `sales-invest-v2-backup-${todayISO()}.json`, 'application/json;charset=utf-8');
-      try { localStorage.setItem(lastBackupKey(), String(Date.now())); } catch (_) {}
-      logAudit('system', 'تم تصدير نسخة احتياطية كاملة');
+  if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+    try {
+      const { Filesystem, Directory, Encoding } = window.Capacitor.Plugins || {};
+      const { Share } = window.Capacitor.Plugins || {};
 
-      showToast('تم تصدير النسخة الاحتياطية بنجاح');
+      if (Filesystem) {
+        const saved = await Filesystem.writeFile({
+          path: filename,
+          data: payload,
+          directory: Directory.Documents,
+          encoding: Encoding.UTF8,
+          recursive: true
+        });
+
+        try { localStorage.setItem(lastBackupKey(), String(Date.now())); } catch (_) {}
+        logAudit('system', 'تم تصدير نسخة احتياطية كاملة');
+
+        if (Share && saved && saved.uri) {
+          await Share.share({
+            title: filename,
+            text: 'نسخة احتياطية - نظام المبيعات والاستثمار',
+            url: saved.uri,
+            dialogTitle: 'حفظ أو مشاركة النسخة الاحتياطية'
+          });
+        }
+        showToast('تم حفظ النسخة الاحتياطية في مجلد Documents');
+        return;
+      }
+    } catch (err) {
+      console.error('Native backup export failed:', err);
+      showToast('تعذر حفظ النسخة الاحتياطية: ' + (err.message || 'تأكد من صلاحيات التخزين'));
+      return;
     }
+  }
+
+  if (typeof triggerDownload === 'function') {
+    triggerDownload(payload, filename, 'application/json;charset=utf-8');
+  } else {
+    const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  try { localStorage.setItem(lastBackupKey(), String(Date.now())); } catch (_) {}
+  logAudit('system', 'تم تصدير نسخة احتياطية كاملة');
+  showToast('تم تصدير النسخة الاحتياطية بنجاح');
+}
 
     function importFullJSON(inputEl) {
       const file = inputEl && inputEl.files && inputEl.files[0];
