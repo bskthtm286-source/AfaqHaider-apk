@@ -13,10 +13,10 @@
     // يُستخدم كقيمة احتياطية إذا لم تتوفر إضافة @capacitor/app.
     CURRENT_VERSION_CODE: 1,
 
-    VERSION_URL: 'https://raw.githubusercontent.com/bskthtm286-source/V1/main/version.json',
+        VERSION_URL: 'https://raw.githubusercontent.com/bskthtm286-source/AfaqHaider-apk/main/version.json',
+    ALLOWED_APK_PREFIX: 'https://github.com/bskthtm286-source/AfaqHaider-apk/releases/download/',
 
     // لا يُقبل أي رابط تحميل خارج هذا المسار (حماية من التلاعب)
-    ALLOWED_APK_PREFIX: 'https://github.com/bskthtm286-source/V1/releases/download/',
 
     REQUEST_TIMEOUT_MS: 10000,          // مهلة الاتصال
     START_DELAY_MS: 2000,               // تأخير الفحص بعد تحميل الصفحة
