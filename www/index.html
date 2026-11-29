@@ -4521,9 +4521,15 @@
       const kbText = approxBytes >= 1024 ? `${(approxBytes / 1024).toFixed(1)} KB` : `${approxBytes} B`;
       const hasDailySnap = !!localStorage.getItem(`${activeStorageKey}_snap`);
       const hasPreImport = !!localStorage.getItem(`${activeStorageKey}_pre_import`);
+        
 
       return `
-        <div class="space-y-4 no-print">
+        <div class="space-y-4 no-print">          <div class="app-card p-5" style="border-color: var(--warn);">
+            <h3 class="text-base font-extrabold mb-1" style="color: var(--warn);">تصفير التطبيق وحذف جميع البيانات</h3>
+            <p class="text-xs muted mb-4">سيتم حذف جميع البيانات المدخلة وتصفير التطبيق بالكامل.</p>
+            <button type="button" class="btn btn-warn" onclick="confirmResetSeedData()">🗑️ حذف جميع البيانات وتصفير التطبيق</button>
+          </div>
+
           <div class="app-card p-5">
             <h3 class="text-base font-extrabold mb-1">استرجاع تلقائي</h3>
             <p class="text-xs muted mb-3">لقطة أول تعديل في كل يوم، ونسخة ما قبل آخر استيراد.</p>
