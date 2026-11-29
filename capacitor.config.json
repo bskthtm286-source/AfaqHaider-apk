@@ -1,6 +1,6 @@
 {
   "appId": "com.salesinvest.app",
-  "appName": "نظام المبيعات والاستثمار",
+  "appName": "أفق المبيعات والاستثمار",
   "webDir": "www",
   "android": {
     "allowMixedContent": false
