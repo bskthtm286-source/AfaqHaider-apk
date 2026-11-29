@@ -36,6 +36,7 @@ jobs:
 
       - name: Sync web files
         run: npx cap sync android
+
       - name: Generate Android icons from custom image
         run: |
           mkdir -p assets
@@ -53,23 +54,14 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -e
+          [ -n "$KEYSTORE_BASE64" ] || { echo "::error::Missing secret KEYSTORE_BASE64"; exit 1; }
+          [ -n "$STORE_PASS" ] || { echo "::error::Missing secret KEYSTORE_PASSWORD"; exit 1; }
+          [ -n "$KEY_ALIAS" ] || { echo "::error::Missing secret KEY_ALIAS"; exit 1; }
+
           mkdir -p android/app
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/release.keystore
-          else
-            keytool -genkeypair -v \
-              -keystore android/app/release.keystore \
-              -alias "${KEY_ALIAS:-release-key}" \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -storepass "$STORE_PASS" \
-              -keypass "${KEY_PASS:-$STORE_PASS}" \
-              -dname "CN=SalesApp, OU=Dev, O=SalesInvestment, L=Baghdad, S=Baghdad, C=IQ"
-          fi
+          echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/release.keystore
           keytool -list -keystore android/app/release.keystore \
             -storepass "$STORE_PASS" > /dev/null
 
