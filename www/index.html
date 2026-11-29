@@ -4446,8 +4446,9 @@
       const payload = JSON.stringify(DB, null, 2);
       triggerDownload(payload, `sales-invest-v2-backup-${todayISO()}.json`, 'application/json;charset=utf-8');
       try { localStorage.setItem(lastBackupKey(), String(Date.now())); } catch (_) {}
-      logAudit('system', 'تم تصدير نسخة احتياطية كاملة بصيغة JSON');
-      showToast('تم تصدير النسخة الاحتياطية JSON');
+      logAudit('system', 'تم تصدير نسخة احتياطية كاملة');
+
+      showToast('تم تصدير النسخة الاحتياطية بنجاح');
     }
 
     function importFullJSON(inputEl) {
@@ -4465,13 +4466,13 @@
             DB = normalizeStore(parsed);
             saveStore();
             applyTheme();
-            logAudit('system', 'تم استيراد نسخة احتياطية كاملة من ملف JSON');
+            logAudit('system', 'تم استيراد نسخة احتياطية كاملة من ملف');
             showToast('تم استيراد البيانات بنجاح');
             renderApp();
           });
         } catch (err) {
           console.error('JSON import error:', err);
-          showToast('ملف JSON غير صالح');
+          showToast('ملف النسخة الاحتياطية غير صالح');
         }
       };
       reader.readAsText(file, 'utf-8');
@@ -4610,7 +4611,7 @@
           </div>
 
           <div class="app-card p-5">
-            <h3 class="text-base font-extrabold mb-1">النسخ الاحتياطي والاستعادة (JSON) وملخص التخزين</h3>
+            <h3 class="text-base font-extrabold mb-1">النسخ الاحتياطي والاستعادة  وملخص التخزين</h3>
             <p class="text-xs muted mb-4">المفتاح النشط: <code>${esc(activeStorageKey)}</code> • الحجم التقريبي: <b>${esc(kbText)}</b></p>
 
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-4 text-center">
@@ -4623,9 +4624,9 @@
             </div>
 
             <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" class="btn btn-primary" onclick="exportFullJSON()">⬇️ تصدير نسخة JSON</button>
+              <button type="button" class="btn btn-primary" onclick="exportFullJSON()">⬇️  تصدير نسخة احتياطيه </button>
               <label class="btn btn-outline cursor-pointer">
-                ⬆️ استيراد ملف JSON
+                ⬆️ استيراد  نسخه احتياطيه
                 <input type="file" accept=".json,application/json" class="hidden" onchange="importFullJSON(this)">
               </label>
               <button type="button" class="btn btn-warn-soft" onclick="confirmResetSeedData()">♻️ إعادة ضبط التطبيق كجديد فارغ</button>
