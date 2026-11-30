@@ -372,12 +372,11 @@
 
   // للاختبار اليدوي من وحدة التحكم: window.UpdateChecker.check()
   window.UpdateChecker = { check: checkForUpdate };
-
   window.checkForAppUpdate = function (forceManual) {
-    if (forceManual) {
-      try { localStorage.removeItem(CONFIG.STORAGE_KEY); } catch (e) {}
-      lastCheckAt = 0;
-    }
-    return checkForUpdate();
-  };
+  if (forceManual) {
+    try { localStorage.removeItem(CONFIG.STORAGE_KEY); } catch (e) {}
+    lastCheckAt = 0;
+  }
+  return checkForUpdate();
+};
 })();
