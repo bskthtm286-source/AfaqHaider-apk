@@ -20,6 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Add icon
+        run: cp 7fdfc562ab8024d1df4* www/icon.png
       - uses: actions/upload-pages-artifact@v3
         with:
           path: www
