@@ -1,16 +1,22 @@
 name: Deploy Web
+
 on:
   push:
     branches: [main]
-    paths: ['www/**']
+    paths:
+      - 'www/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
   group: pages
   cancel-in-progress: true
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -18,12 +24,27 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
       - name: Add icon
-        run: cp 7fdfc562ab8024d1df4* www/icon.png
-      - uses: actions/upload-pages-artifact@v3
+        run: |
+          icon=$(ls 7fdfc562ab8024d1df4* 2>/dev/null | head -n 1 || true)
+          if [ -n "$icon" ]; then
+            cp "$icon" www/icon.png
+            echo "Icon copied from $icon"
+          else
+            echo "No icon file found at repo root, skipping"
+          fi
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
         with:
           path: www
-      - id: deployment
+
+      - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
