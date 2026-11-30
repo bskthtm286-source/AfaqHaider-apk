@@ -5,6 +5,11 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+# تشغيل واحد فقط في كل مرة، والبقية تنتظر دورها (يمنع تعارض version.json)
+concurrency:
+  group: apk-build
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -52,6 +57,7 @@ jobs:
           sed -i "s/versionCode [0-9]*/versionCode $VC/" android/app/build.gradle
           sed -i "s/versionName \"[^\"]*\"/versionName \"$VN\"/" android/app/build.gradle
           grep -n "versionCode\|versionName" android/app/build.gradle
+
       - name: Decode keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -111,37 +117,64 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_NUM: ${{ github.run_number }}
+          BRANCH: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
         run: |
           set -e
           TAG="v1.${RUN_NUM}"
           VERSION_NAME="1.${RUN_NUM}"
           APK_PATH="android/app/build/outputs/apk/release/app-release-signed.apk"
-          APK_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/app-release-signed.apk"
+          APK_URL="https://github.com/${REPO}/releases/download/${TAG}/app-release-signed.apk"
 
-          if gh release view "$TAG" --repo "${{ github.repository }}" > /dev/null 2>&1; then
-            gh release upload "$TAG" "$APK_PATH" --repo "${{ github.repository }}" --clobber
+          if gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" --repo "$REPO" --clobber
           else
             gh release create "$TAG" "$APK_PATH" \
-              --repo "${{ github.repository }}" \
+              --repo "$REPO" \
               --title "Release ${TAG}" \
               --notes "تحديث تلقائي إلى الإصدار ${VERSION_NAME}"
           fi
 
-          cat <<EOF > version.json
-          {
-            "version_code": ${RUN_NUM},
-            "version_name": "${VERSION_NAME}",
-            "changelog": "تحديث تلقائي إلى الإصدار ${VERSION_NAME}",
-            "apk_url": "${APK_URL}",
-            "force_update": false
-          }
-          EOF
-
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add version.json
-          if ! git diff --cached --quiet; then
+
+          # نعيد بناء version.json فوق آخر نسخة من الفرع في كل محاولة،
+          # فلا يحدث تعارض دمج ولا يبقى git في حالة rebase معلّقة.
+          pushed=0
+          for i in 1 2 3 4 5; do
+            git fetch origin "$BRANCH"
+            git reset --hard "origin/${BRANCH}"
+
+            # لا نكتب فوق إصدار أحدث دُفع من تشغيل آخر
+            CUR=$(jq -r '.version_code // 0' version.json 2>/dev/null || echo 0)
+            if [ "$CUR" -ge "$RUN_NUM" ]; then
+              echo "version.json already at $CUR (>= $RUN_NUM), nothing to do"
+              pushed=1
+              break
+            fi
+
+            jq -n \
+              --argjson vc "$RUN_NUM" \
+              --arg vn "$VERSION_NAME" \
+              --arg cl "تحديث تلقائي إلى الإصدار ${VERSION_NAME}" \
+              --arg url "$APK_URL" \
+              '{version_code:$vc, version_name:$vn, changelog:$cl, apk_url:$url, force_update:false}' \
+              > version.json
+
+            git add version.json
+            if git diff --cached --quiet; then
+              echo "version.json unchanged"
+              pushed=1
+              break
+            fi
+
             git commit -m "Update version.json to ${VERSION_NAME} [skip ci]"
-            git pull --rebase origin "${{ github.ref_name }}" || true
-            git push
-          fi
+            if git push origin "HEAD:${BRANCH}"; then
+              pushed=1
+              break
+            fi
+            echo "Push rejected (attempt $i), retrying..."
+            sleep $((i * 3))
+          done
+
+          [ "$pushed" = "1" ] || { echo "::error::Could not push version.json after 5 attempts"; exit 1; }
