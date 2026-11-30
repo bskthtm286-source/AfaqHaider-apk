@@ -723,7 +723,7 @@ td { font-variant-numeric: tabular-nums; }
 
     function getActiveSalesSession() {
       try {
-        const raw = sessionStorage.getItem(SALES_SESSION_KEY);
+        const raw = localStorage.getItem(SALES_SESSION_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || !parsed.username || !parsed.accountKey) return null;
@@ -732,7 +732,7 @@ td { font-variant-numeric: tabular-nums; }
           a => a.accountKey === parsed.accountKey && a.username.toLowerCase() === String(parsed.username).toLowerCase()
         );
         if (!exists) {
-          sessionStorage.removeItem(SALES_SESSION_KEY);
+          localStorage.removeItem(SALES_SESSION_KEY);
           return null;
         }
         return {
@@ -747,7 +747,7 @@ td { font-variant-numeric: tabular-nums; }
 
     function setActiveSalesSession(account) {
       try {
-        sessionStorage.setItem(SALES_SESSION_KEY, JSON.stringify({
+        localStorage.setItem(SALES_SESSION_KEY, JSON.stringify({
           username: account.username,
           accountKey: account.accountKey
         }));
@@ -758,7 +758,7 @@ td { font-variant-numeric: tabular-nums; }
 
     function clearSalesSession() {
       try {
-        sessionStorage.removeItem(SALES_SESSION_KEY);
+        localStorage.removeItem(SALES_SESSION_KEY);
       } catch (_) {}
     }
 
