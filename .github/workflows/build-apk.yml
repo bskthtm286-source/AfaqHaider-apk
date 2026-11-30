@@ -47,8 +47,8 @@ jobs:
 
       - name: Set versionCode
         run: |
-          VC=$(jq -r '.version_code' version.json)
-          VN=$(jq -r '.version_name' version.json)
+          VC=${{ github.run_number }}
+          VN="1.${{ github.run_number }}"
           sed -i "s/versionCode [0-9]*/versionCode $VC/" android/app/build.gradle
           sed -i "s/versionName \"[^\"]*\"/versionName \"$VN\"/" android/app/build.gradle
           grep -n "versionCode\|versionName" android/app/build.gradle
