@@ -2098,55 +2098,54 @@ document.addEventListener('click', function (e) {
     }
 
     function renderHomeScreen() {
-      return `
-        <section aria-label="الواجهة الرئيسية" class="py-4 sm:py-6">
-          <div class="text-center max-w-2xl mx-auto mb-6">
-            <span class="badge mb-2">الواجهة الرئيسية</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold mb-1.5">اختر القسم المطلوب</h2>
-            <p class="text-sm muted">نظام متكامل لإدارة المبيعات والأقساط والزبائن والمخزون من جهة، وحسابات المستثمرين من جهة أخرى.</p>
+  return `
+    <section aria-label="الواجهة الرئيسية" class="py-4 sm:py-6">
+      <div class="text-center max-w-2xl mx-auto mb-6">
+        <span class="badge mb-2">الواجهة الرئيسية</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mb-1.5">اختر القسم المطلوب</h2>
+        <p class="text-sm muted">نظام متكامل لإدارة المبيعات والأقساط والزبائن والمخزون من جهة، وحسابات المستثمرين من جهة أخرى.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto">
+        <button type="button" onclick="openSalesHub()" class="app-card p-6 sm:p-7 text-right flex flex-col justify-between gap-4 cursor-pointer hover:border-[var(--accent)]" style="border-width: 2px;">
+          <div class="flex items-start justify-between gap-4">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-extrabold shrink-0" style="background: var(--accent-soft); color: var(--accent);">
+              🛒
+            </div>
+            <span class="badge">القسم الأول</span>
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto">
-            <button type="button" onclick="openSalesHub()" class="app-card p-6 sm:p-7 text-right flex flex-col justify-between gap-4 cursor-pointer hover:border-[var(--accent)]" style="border-width: 2px;">
-              <div class="flex items-start justify-between gap-4">
-                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-extrabold shrink-0" style="background: var(--accent-soft); color: var(--accent);">
-                  🛒
-                </div>
-                <span class="badge">القسم الأول</span>
-              </div>
-              <div>
-                <div class="text-xl font-extrabold mb-1">المبيعات</div>
-                <p class="text-sm muted">اللوحة، المبيعات، الأقساط، المخزون، الزبائن، التقارير، والإعدادات.</p>
-              </div>
-              <div class="flex items-center justify-between pt-3 border-t text-sm font-bold" style="border-color: var(--border); color: var(--accent);">
-                <span>الدخول إلى قسم المبيعات</span>
-                <span>←</span>
-              </div>
-            </button>
-
-            <button type="button" onclick="openInvestorsHub()" class="app-card p-6 sm:p-7 text-right flex flex-col justify-between gap-4 cursor-pointer hover:border-[var(--accent)]" style="border-width: 2px;">
-              <div class="flex items-start justify-between gap-4">
-                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-extrabold shrink-0" style="background: var(--accent-soft); color: var(--accent);">
-                  💼
-                </div>
-                <span class="badge">القسم الثاني</span>
-              </div>
-              <div>
-                <div class="text-xl font-extrabold mb-1">المستثمرون</div>
-                <p class="text-sm muted">إدارة المستثمرين، رؤوس الأموال، نسب الملكية، الأرباح المتوقعة، وحركات الإيداع والأرباح والسحب.</p>
-              </div>
-              <div class="flex items-center justify-between pt-3 border-t text-sm font-bold" style="border-color: var(--border); color: var(--accent);">
-                <span>الدخول إلى قسم المستثمرين</span>
-                <span>←</span>
-              </div>
-            </button>
+          <div>
+            <div class="text-xl font-extrabold mb-1">المبيعات</div>
+            <p class="text-sm muted">اللوحة، المبيعات، الأقساط، المخزون، الزبائن، التقارير، والإعدادات.</p>
           </div>
+          <div class="flex items-center justify-between pt-3 border-t text-sm font-bold" style="border-color: var(--border); color: var(--accent);">
+            <span>الدخول إلى قسم المبيعات</span>
+            <span>←</span>
+          </div>
+        </button>
 
-          <div id="homeSubAccountsMount" class="max-w-6xl mx-auto"></div>
-        </section>
-      `;
-    }
+        <button type="button" onclick="openInvestorsHub()" class="app-card p-6 sm:p-7 text-right flex flex-col justify-between gap-4 cursor-pointer hover:border-[var(--accent)]" style="border-width: 2px;">
+          <div class="flex items-start justify-between gap-4">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-extrabold shrink-0" style="background: var(--accent-soft); color: var(--accent);">
+              💼
+            </div>
+            <span class="badge">القسم الثاني</span>
+          </div>
+          <div>
+            <div class="text-xl font-extrabold mb-1">المستثمرون</div>
+            <p class="text-sm muted">إدارة المستثمرين، رؤوس الأموال، نسب الملكية، الأرباح المتوقعة، وحركات الإيداع والأرباح والسحب.</p>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t text-sm font-bold" style="border-color: var(--border); color: var(--accent);">
+            <span>الدخول إلى قسم المستثمرين</span>
+            <span>←</span>
+          </div>
+        </button>
+      </div>
 
+      <div id="homeSubAccountsMount" class="max-w-6xl mx-auto"></div>
+    </section>
+  `;
+}
     function renderSalesAuthGate() {
       const isRegister = uiState.salesAuthMode === 'register';
       const accounts = loadSalesAccounts();
