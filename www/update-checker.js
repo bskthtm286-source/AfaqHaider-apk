@@ -11,7 +11,7 @@
   var CONFIG = {
     // يجب أن يطابق versionCode في android/app/build.gradle لكل إصدار.
     // يُستخدم كقيمة احتياطية إذا لم تتوفر إضافة @capacitor/app.
-    CURRENT_VERSION_CODE: 1,
+    CURRENT_VERSION_CODE: 999999,
 
         VERSION_URL: 'https://raw.githubusercontent.com/bskthtm286-source/AfaqHaider-apk/main/version.json',
     ALLOWED_APK_PREFIX: 'https://github.com/bskthtm286-source/AfaqHaider-apk/releases/download/',
