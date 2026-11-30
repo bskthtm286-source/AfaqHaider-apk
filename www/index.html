@@ -372,7 +372,21 @@
         box-shadow: none !important;
       }
       .muted { color: #334155 !important; }
-    }
+    }/* تحسينات التنسيق */
+.btn, button { white-space: nowrap; flex-shrink: 0; }
+.field-input, .field-select { min-width: 0; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  white-space: nowrap !important;
+  padding: 10px 6px;
+  text-align: right;
+  vertical-align: middle;
+  font-size: 13px;
+}
+th { color: var(--muted); font-weight: 700; }
+td { font-variant-numeric: tabular-nums; }
+.overflow-x-auto { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   </style>
 </head>
 <body>
