@@ -1320,7 +1320,33 @@ td { font-variant-numeric: tabular-nums; }
       uiState.salesAuthMode = mode === 'register' ? 'register' : 'login';
       renderApp();
     }
+function showAccountPicker() {
+  const box = document.getElementById('salesAccountPicker');
+  if (!box) return;
+  const accounts = loadSalesAccounts();
+  if (!accounts.length) return;
+  box.innerHTML = accounts.map(acc =>
+    `<button type="button" class="btn btn-ghost" style="width:100%; justify-content:flex-start; margin-top:6px;" onclick="pickSalesAccount('${acc.id}')">👤 ${esc(acc.username)}</button>`
+  ).join('');
+  box.classList.remove('hidden');
+}
 
+function pickSalesAccount(accId) {
+  const acc = loadSalesAccounts().find(a => a.id === accId);
+  if (!acc) return;
+  const u = document.getElementById('salesAuthUsername');
+  if (u) u.value = acc.username;
+  const box = document.getElementById('salesAccountPicker');
+  if (box) box.classList.add('hidden');
+  const p = document.getElementById('salesAuthPassword');
+  if (p) p.focus();
+}
+    document.addEventListener('focusin', function (e) {
+  if (e.target && e.target.id === 'salesAuthUsername') showAccountPicker();
+});
+document.addEventListener('click', function (e) {
+  if (e.target && e.target.id === 'salesAuthUsername') showAccountPicker();
+});
     function handleSalesLogin() {
       const username = (document.getElementById('salesAuthUsername')?.value || '').trim();
       const password = String(document.getElementById('salesAuthPassword')?.value || '');
@@ -2063,7 +2089,7 @@ td { font-variant-numeric: tabular-nums; }
                 <label for="salesAuthUsername" class="block text-xs font-extrabold mb-1">اسم المستخدم *</label>
                 <input id="salesAuthUsername" type="text" autocomplete="username" class="field-input" placeholder="أدخل اسم المستخدم">
               </div>
-
+             ${!isRegister ? '<div id="salesAccountPicker" class="hidden"></div>' : ''}
               <div>
                 <label for="salesAuthPassword" class="block text-xs font-extrabold mb-1">كلمة السر *</label>
                 <input id="salesAuthPassword" type="password" autocomplete="${isRegister ? 'new-password' : 'current-password'}" class="field-input" placeholder="أدخل كلمة السر">
