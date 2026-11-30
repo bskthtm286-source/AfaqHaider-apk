@@ -5561,17 +5561,12 @@ document.addEventListener('click', function (e) {
 
       root.innerHTML = html;
       if (navState.screen === 'home' && typeof window.mountHomeSubAccounts === 'function') {
-  window.mountHomeSubAccounts();
-}
+        try { window.mountHomeSubAccounts(); }
+        catch (e) { console.error('[mountHomeSubAccounts]', e); }
       }
       notifyDue();
     }
 
-    (function init() {
-      syncDBWithSalesSession();
-      saveStore();
-      renderApp();
-    })();
        /* =========================================================================
    HOME SUB-ACCOUNTS DATABASE ('aq_own2', 'aq_standalone_accounts', 'aq_paid')
    ========================================================================= */
@@ -5797,6 +5792,13 @@ document.addEventListener('click', function (e) {
         fillOwners();
         renderSubList();
      };
+    })();
+
+    /* ===== تشغيل التطبيق: يجب أن يكون بعد تعريف كل الدوال ===== */
+    (function init() {
+      syncDBWithSalesSession();
+      saveStore();
+      renderApp();
     })();
   </script>
   <script src="update-checker.js"></script>
