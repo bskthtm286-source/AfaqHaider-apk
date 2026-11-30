@@ -53,7 +53,10 @@
     var appPlugin = getPlugin('App');
     if (appPlugin && typeof appPlugin.getInfo === 'function') {
       return appPlugin.getInfo().then(function (info) {
-        var code = parseInt(info && info.build, 10);
+        var rawCode = (info && info.versionCode !== undefined)
+          ? info.versionCode
+          : (info && info.build);
+        var code = parseInt(rawCode, 10);
         return isFinite(code) && code > 0 ? code : CONFIG.CURRENT_VERSION_CODE;
       }).catch(function () {
         return CONFIG.CURRENT_VERSION_CODE;
