@@ -6349,43 +6349,8 @@ function restoreAutoWeeklyBackup() {
         return modal;
       }
 
-      /* ---------- بطاقة الواجهة الرئيسية (بحث + زر فقط) ---------- */
+     /* ---------- بطاقة الواجهة الرئيسية (بحث + زر فقط) ---------- */
       window.mountHomeSubAccounts = function () {
-        const mount = $("homeSubAccountsMount");
-        if (!mount) return;
-        mount.innerHTML = `
-          <div class="subdb-wrap">
-            <div class="subdb-head">
-              <h3 class="text-lg font-extrabold m-0">قائمة الحسابات التابعة</h3>
-              <button type="button" class="btn btn-primary btn-sm" id="subdb_open"></button>
-            </div>
-            <div class="subdb-bar" style="margin-bottom:0">
-              <input id="subdb_hq" type="search" placeholder="ابحث عن حساب لعرضه..." autocomplete="off">
-            </div>
-          </div>
-        `;
-        updateOpenLabel();
-        if (mount.dataset.bound === "1") return;
-        mount.dataset.bound = "1";
-
-        mount.addEventListener("click", e => {
-          if (e.target && e.target.closest && e.target.closest("#subdb_open")) {
-            openSubModal("");
-          }
-        });
-
-        mount.addEventListener("input", e => {
-          if (!e.target || e.target.id !== "subdb_hq") return;
-          const v = e.target.value;
-          if (!v.trim()) return;
-          openSubModal(v);
-        });
-      };
-
-      updateOpenLabel();
-    })();
-
-      /* ---------- بطاقة الواجهة الرئيسية (بحث + زر فقط) ---------- */
         const mount = $("homeSubAccountsMount");
         if (!mount) return;
         mount.innerHTML = `
