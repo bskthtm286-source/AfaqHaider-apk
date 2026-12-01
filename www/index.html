@@ -4811,32 +4811,94 @@ document.addEventListener('click', function (e) {
   markSuccess('تم تنزيل النسخة الاحتياطية في مجلد Downloads');
 }
     function importFullJSON(inputEl) {
-      const file = inputEl && inputEl.files && inputEl.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || ''));
-          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.sales) || !Array.isArray(parsed.customers)) {
-            throw new Error('invalid schema');
-          }
-          requestConfirm(`سيتم استبدال كل البيانات الحالية بالملف (${parsed.sales.length} فاتورة، ${parsed.customers.length} زبون). تُحفظ نسخة تلقائية قبل الاستبدال يمكن استرجاعها من الإعدادات. متابعة؟`, () => {
-            try { localStorage.setItem(`${getEffectiveStorageKey()}_pre_import`, JSON.stringify(DB)); } catch (_) {}
-            DB = normalizeStore(parsed);
-            saveStore();
-            applyTheme();
-            logAudit('system', 'تم استيراد نسخة احتياطية كاملة من ملف');
-            showToast('تم استيراد البيانات بنجاح');
-            renderApp();
-          });
-        } catch (err) {
-          console.error('JSON import error:', err);
-          showToast('ملف النسخة الاحتياطية غير صالح');
+  const file = inputEl && inputEl.files && inputEl.files[0];
+  if (!file) {
+    if (inputEl) inputEl.value = '';
+    return;
+  }
+
+  // التحقق من نوع/امتداد الملف بمرونة لتوافق مستعرضات ملفات الموبايل والحاسب
+  const fileName = String(file.name || '').toLowerCase();
+  const fileType = String(file.type || '').toLowerCase();
+  const isLikelyJson =
+    fileName.endsWith('.json') ||
+    fileName.endsWith('.txt') ||
+    fileType.includes('json') ||
+    fileType.includes('text') ||
+    fileType === '';
+
+  if (!isLikelyJson && file.size > 0) {
+    showToast('يرجى اختيار ملف نسخة احتياطية بصيغة JSON');
+    inputEl.value = '';
+    return;
+  }
+
+  const applyImportedText = (rawText) => {
+    try {
+      // إزالة BOM إن وُجد لتجنب فشل التحليل في بعض ملفات الموبايل
+      const cleanedText = String(rawText || '').replace(/^\uFEFF/, '').trim();
+      if (!cleanedText) throw new Error('empty file');
+
+      const parsed = JSON.parse(cleanedText);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('invalid root object');
+      }
+      if (!Array.isArray(parsed.sales) || !Array.isArray(parsed.customers)) {
+        throw new Error('missing sales or customers');
+      }
+
+      const salesCount = parsed.sales.length;
+      const customersCount = parsed.customers.length;
+
+      requestConfirm(
+        `سيتم استبدال البيانات الحالية بالنسخة (${salesCount} فاتورة، ${customersCount} زبون). تُحفظ نسخة أمان تلقائية قبل الاستبدال. متابعة؟`,
+        () => {
+          try {
+            localStorage.setItem(`${getEffectiveStorageKey()}_pre_import`, JSON.stringify(DB));
+          } catch (_) {}
+
+          DB = normalizeStore(parsed);
+          saveStore();
+          applyTheme();
+          logAudit('system', `تم استيراد نسخة احتياطية (${file.name || 'backup.json'})`);
+          showToast('تم استيراد البيانات واستعادتها بنجاح');
+          renderApp();
         }
-      };
-      reader.readAsText(file, 'utf-8');
-      inputEl.value = '';
+      );
+    } catch (err) {
+      console.error('JSON import error:', err);
+      showToast('ملف النسخة الاحتياطية غير صالح أو تالف');
     }
+  };
+
+  // قراءة الملف عبر FileReader مع دعم fallback عبر file.text() إن لزم
+  const reader = new FileReader();
+  reader.onload = () => applyImportedText(reader.result);
+  reader.onerror = async () => {
+    if (typeof file.text === 'function') {
+      try {
+        const txt = await file.text();
+        applyImportedText(txt);
+        return;
+      } catch (_) {}
+    }
+    showToast('تعذر قراءة ملف النسخة الاحتياطية من الجهاز');
+  };
+
+  try {
+    reader.readAsText(file, 'utf-8');
+  } catch (_) {
+    if (typeof file.text === 'function') {
+      file.text().then(applyImportedText).catch(() => {
+        showToast('تعذر فتح ملف النسخة الاحتياطية');
+      });
+    } else {
+      showToast('تعذر فتح ملف النسخة الاحتياطية');
+    }
+  } finally {
+    inputEl.value = '';
+  }
+}
 
     function restoreSnapshot(suffix) {
       requestConfirm('سيتم استبدال البيانات الحالية بالنسخة المحفوظة. متابعة؟', () => {
