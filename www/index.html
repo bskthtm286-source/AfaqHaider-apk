@@ -4716,87 +4716,100 @@ document.addEventListener('click', function (e) {
       logAudit('system', `تم تصدير جدول (${kind}) بصيغة CSV`);
       showToast('تم تصدير ملف CSV بنجاح');
       }
-   async function exportFullJSON() {
+   async function exportFullJSON(preferredDir = 'DOCUMENTS') {
   const payload = JSON.stringify(DB, null, 2);
-  const filename = `sales-invest-v2-backup-${todayISO()}.json`;
+  const stamp = todayISO();
+  const timePart = new Date().toTimeString().slice(0, 5).replace(':', '-');
+  const filename = `sales-invest-backup-${stamp}_${timePart}.json`;
+  const folderName = 'SalesInvestBackups';
 
+  const markSuccess = (msg) => {
+    try {
+      if (typeof lastBackupKey === 'function') {
+        localStorage.setItem(lastBackupKey(), String(Date.now()));
+      }
+    } catch (_) {}
+    if (typeof logAudit === 'function') {
+      logAudit('system', msg);
+    }
+    if (typeof showToast === 'function') {
+      showToast(msg);
+    }
+  };
+
+  // 1. مسار نسخة الموبايل (Android / iOS عبر Capacitor)
   try {
     const cap = window.Capacitor;
     const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
-    const plugins = (cap && cap.Plugins) || {};
-    const Filesystem = plugins.Filesystem;
-    const Share = plugins.Share;
+    const Filesystem = cap && cap.Plugins && cap.Plugins.Filesystem;
 
     if (isNative && Filesystem && typeof Filesystem.writeFile === 'function') {
-      const saved = await Filesystem.writeFile({
-        path: filename,
-        data: payload,
-        directory: 'DOCUMENTS',
-        encoding: 'utf8',
-        recursive: true
-      });
+      if (typeof Filesystem.requestPermissions === 'function') {
+        try { await Filesystem.requestPermissions(); } catch (_) {}
+      }
+
+      // تحديد المجلد المستهدف (Documents أو Downloads)
+      const targetDir = preferredDir === 'DOWNLOADS' ? 'EXTERNAL_STORAGE' : 'DOCUMENTS';
+      const targetPath = preferredDir === 'DOWNLOADS'
+        ? `Download/${folderName}/${filename}`
+        : `${folderName}/${filename}`;
 
       try {
-        if (typeof lastBackupKey === 'function') {
-          localStorage.setItem(lastBackupKey(), String(Date.now()));
-        }
-      } catch (_) {}
-
-      if (typeof logAudit === 'function') {
-        logAudit('system', 'تم تصدير نسخة احتياطية كاملة');
-      }
-
-      if (Share && typeof Share.share === 'function' && saved && saved.uri) {
-        await Share.share({
-          title: filename,
-          text: 'نسخة احتياطية - نظام المبيعات والاستثمار',
-          url: saved.uri,
-          dialogTitle: 'حفظ أو مشاركة النسخة الاحتياطية'
+        await Filesystem.writeFile({
+          path: targetPath,
+          data: payload,
+          directory: targetDir,
+          encoding: 'utf8',
+          recursive: true
         });
+        const label = preferredDir === 'DOWNLOADS' ? `Download/${folderName}` : `Documents/${folderName}`;
+        markSuccess(`تم حفظ النسخة الاحتياطية في مجلد الموبايل: ${label}`);
+        return;
+      } catch (primaryErr) {
+        // مسار بديل مضمون في Documents إذا قيّد النظام الوصول المباشر لـ Download
+        await Filesystem.writeFile({
+          path: `${folderName}/${filename}`,
+          data: payload,
+          directory: 'DOCUMENTS',
+          encoding: 'utf8',
+          recursive: true
+        });
+        markSuccess(`تم حفظ النسخة الاحتياطية في: Documents/${folderName}`);
+        return;
       }
-
-      if (typeof showToast === 'function') {
-        showToast('تم حفظ النسخة الاحتياطية في مجلد Documents');
-      }
-      return;
     }
   } catch (err) {
-    console.error('Native backup export failed:', err);
+    console.error('Native backup failed:', err);
     if (typeof showToast === 'function') {
-      showToast('تعذر حفظ النسخة الاحتياطية: ' + (err && err.message ? err.message : 'خطأ غير معروف'));
+      showToast('تعذر الحفظ في ذاكرة الهاتف: ' + (err && err.message ? err.message : 'خطأ غير معروف'));
     }
     return;
   }
 
-  if (typeof triggerDownload === 'function') {
-    triggerDownload(payload, filename, 'application/json;charset=utf-8');
-  } else {
-    const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  try {
-    if (typeof lastBackupKey === 'function') {
-      localStorage.setItem(lastBackupKey(), String(Date.now()));
+  // 2. مسار نسخة الحاسب (اختيار مجلد/مسار الحفظ مباشرة في المتصفحات الحديثة)
+  if (typeof window.showSaveFilePicker === 'function') {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: filename,
+        types: [{
+          description: 'ملف نسخة احتياطية JSON',
+          accept: { 'application/json': ['.json'] }
+        }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(payload);
+      await writable.close();
+      markSuccess('تم حفظ النسخة الاحتياطية في المسار المختار على الحاسب');
+      return;
+    } catch (pickerErr) {
+      if (pickerErr && pickerErr.name === 'AbortError') return; // المستخدم ألغى النافذة
     }
-  } catch (_) {}
-
-  if (typeof logAudit === 'function') {
-    logAudit('system', 'تم تصدير نسخة احتياطية كاملة');
   }
 
-  if (typeof showToast === 'function') {
-    showToast('تم تصدير النسخة الاحتياطية بنجاح');
-  }
+  // 3. مسار التنزيل المباشر التلقائي (مجلد Downloads الافتراضي)
+  triggerDownload(payload, filename, 'application/json;charset=utf-8');
+  markSuccess('تم تنزيل النسخة الاحتياطية في مجلد Downloads');
 }
-
     function importFullJSON(inputEl) {
       const file = inputEl && inputEl.files && inputEl.files[0];
       if (!file) return;
@@ -4970,8 +4983,9 @@ document.addEventListener('click', function (e) {
             </div>
 
             <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" class="btn btn-primary" onclick="exportFullJSON()">⬇️  تصدير نسخة احتياطيه </button>
-              <label class="btn btn-outline cursor-pointer">
+<button type="button" class="btn btn-primary" onclick="exportFullJSON('DOCUMENTS')">📁 حفظ في Documents</button>
+<button type="button" class="btn btn-outline" onclick="exportFullJSON('DOWNLOADS')">⬇️ حفظ في Downloads</button>
+<label class="btn btn-outline cursor-pointer">
                 ⬆️ استيراد  نسخه احتياطيه
                 <input type="file" accept=".json,application/json" class="hidden" onchange="importFullJSON(this)">
               </label>
