@@ -2461,16 +2461,19 @@ document.addEventListener('click', function (e) {
       const t = todayISO();
       const defaultMonths = (DB.settings && DB.settings.defaultInstallmentMonths) ? DB.settings.defaultInstallmentMonths : 6;
       return `
-        <div class="app-card p-5">
-          <h3 class="text-lg font-extrabold mb-4">إنشاء عملية بيع جديدة</h3>
+        <div class="app-card p-4 sm:p-5">
+          <div class="mb-4">
+            <h3 class="text-lg font-extrabold">إنشاء عملية بيع جديدة</h3>
+            <p class="text-xs muted mt-0.5">أدخل البيانات بالترتيب — جميع الحقول مهيأة للتمرير العمودي المريح</p>
+          </div>
 
           <div class="space-y-4">
-            <div class="app-card-soft p-4">
-              <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
-                <label for="nsCustomerSelect" class="text-sm font-extrabold">1. اسم الزبون / اختيار الزبون *</label>
-                <label class="text-xs flex items-center gap-2 cursor-pointer">
+            <div class="app-card-soft p-4 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+                <label for="nsCustomerSelect" class="text-sm font-extrabold">1. الزبون *</label>
+                <label class="text-xs flex items-center gap-2 cursor-pointer select-none">
                   <input id="nsNewCustomerMode" type="checkbox" onchange="toggleNewCustomerFields()">
-                  <span>إضافة زبون جديد بكافة البيانات</span>
+                  <span>إضافة زبون جديد</span>
                 </label>
               </div>
 
@@ -2481,81 +2484,89 @@ document.addEventListener('click', function (e) {
                 </select>
               </div>
 
-              <div id="nsNewCustomerFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 hidden">
-                <div>
-                  <label class="block text-xs muted mb-1">اسم الزبون *</label>
-                  <input id="nsCusName" type="text" class="field-input" placeholder="الاسم الكامل">
+              <div id="nsNewCustomerFields" class="space-y-3 mt-3 hidden">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="min-w-0">
+                    <label class="block text-xs muted mb-1">اسم الزبون *</label>
+                    <input id="nsCusName" type="text" class="field-input" placeholder="الاسم الكامل">
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-xs muted mb-1">رقم الهاتف *</label>
+                    <input id="nsCusPhone" type="tel" class="field-input" placeholder="07XXXXXXXXX">
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-xs muted mb-1">رقم البطاقة</label>
+                    <input id="nsCusId" type="text" class="field-input" placeholder="رقم البطاقة">
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-xs muted mb-1">العنوان</label>
+                    <input id="nsCusAddress" type="text" class="field-input" placeholder="عنوان السكن">
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-xs muted mb-1">رقم الهاتف *</label>
-                  <input id="nsCusPhone" type="tel" class="field-input" placeholder="07XXXXXXXXX">
-                </div>
-                <div>
-                  <label class="block text-xs muted mb-1">رقم البطاقة</label>
-                  <input id="nsCusId" type="text" class="field-input" placeholder="رقم البطاقة">
-                </div>
-                <div>
-                  <label class="block text-xs muted mb-1">العنوان</label>
-                  <input id="nsCusAddress" type="text" class="field-input" placeholder="عنوان السكن">
-                </div>
-                <div>
-                  <label class="block text-xs muted mb-1">اسم الكفيل</label>
-                  <input id="nsGuaName" type="text" class="field-input" placeholder="اسم الكفيل">
-                </div>
-                <div>
-                  <label class="block text-xs muted mb-1">رقم بطاقة الكفيل</label>
-                  <input id="nsGuaId" type="text" class="field-input" placeholder="رقم بطاقة الكفيل">
-                </div>
-                <div>
-                  <label class="block text-xs muted mb-1">رقم هاتف الكفيل</label>
-                  <input id="nsGuaPhone" type="tel" class="field-input" placeholder="هاتف الكفيل">
-                </div>
-                <div>
-                  <label class="block text-xs muted mb-1">ملاحظات</label>
-                  <input id="nsCusNotes" type="text" class="field-input" placeholder="ملاحظات إضافية">
+
+                <div class="pt-2 border-t grid grid-cols-1 sm:grid-cols-2 gap-3" style="border-color: var(--border);">
+                  <div class="min-w-0">
+                    <label class="block text-xs muted mb-1">اسم الكفيل</label>
+                    <input id="nsGuaName" type="text" class="field-input" placeholder="اسم الكفيل">
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-xs muted mb-1">رقم بطاقة الكفيل</label>
+                    <input id="nsGuaId" type="text" class="field-input" placeholder="رقم بطاقة الكفيل">
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-xs muted mb-1">رقم هاتف الكفيل</label>
+                    <input id="nsGuaPhone" type="tel" class="field-input" placeholder="هاتف الكفيل">
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-xs muted mb-1">ملاحظات</label>
+                    <input id="nsCusNotes" type="text" class="field-input" placeholder="ملاحظات إضافية">
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div class="app-card-soft p-4">
-              <label for="nsInventorySelect" class="block text-sm font-extrabold mb-2">2. اختيار المادة / المنتج *</label>
+            <div class="app-card-soft p-4 min-w-0">
+              <label for="nsInventorySelect" class="block text-sm font-extrabold mb-2">2. المادة / المنتج *</label>
               <select id="nsInventorySelect" class="field-select" onchange="applyInventorySelection()">
                 <option value="">-- اختر مادة من المخزون أو اكتب اسم المادة أدناه --</option>
-                ${DB.inventory.map(it => `<option value="${esc(it.id)}">${esc(it.name)} — العدد المتوفر: ${fmtNum(it.qty)} (نقدي: ${fmtNum(it.cashPrice)} | تقسيط: ${fmtNum(it.instPrice)})</option>`).join('')}
+                ${DB.inventory.map(it => `<option value="${esc(it.id)}">${esc(it.name)} — المتوفر: ${fmtNum(it.qty)} (نقدي: ${fmtNum(it.cashPrice)} | تقسيط: ${fmtNum(it.instPrice)})</option>`).join('')}
               </select>
 
-              <div class="mt-3">
+              <div class="mt-3 min-w-0">
                 <label for="nsItemName" class="block text-xs muted mb-1">اسم المادة / المنتج *</label>
                 <input id="nsItemName" type="text" class="field-input" placeholder="يُملأ تلقائياً عند اختيار مادة من المخزون أو يُكتب مباشرة" oninput="syncManualItemName()">
               </div>
             </div>
 
-            <div class="app-card-soft p-4">
-              <label for="nsCurrency" class="block text-sm font-extrabold mb-2">عملة البيع</label>
-              <select id="nsCurrency" class="field-select" onchange="recalcSaleFromQty()">
-                <option value="main">${esc(mainCur() || 'العملة الأساسية')}</option>
-                <option value="usd">دولار ($)</option>
-              </select>
-              <div class="text-xs muted mt-1">أسعار البيع والدفعات بهذه العملة. تكلفة الشراء تبقى بالعملة الأساسية.</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="app-card-soft p-4 min-w-0">
+                <label for="nsCurrency" class="block text-sm font-extrabold mb-2">3. عملة البيع</label>
+                <select id="nsCurrency" class="field-select" onchange="recalcSaleFromQty()">
+                  <option value="main">${esc(mainCur() || 'العملة الأساسية')}</option>
+                  <option value="usd">دولار ($)</option>
+                </select>
+                <div class="text-xs muted mt-1.5 leading-relaxed">البيع والدفعات بهذه العملة، وتكلفة الشراء بالعملة الأساسية.</div>
+              </div>
+
+              <div class="app-card-soft p-4 min-w-0">
+                <label for="nsSaleType" class="block text-sm font-extrabold mb-2">4. نوع العملية *</label>
+                <select id="nsSaleType" class="field-select" onchange="toggleSaleTypeFields()">
+                  <option value="" selected>-- اختر نقدي أو بالتقسيط --</option>
+                  <option value="cash">نقدي</option>
+                  <option value="installment">بالتقسيط</option>
+                </select>
+                <div class="text-xs muted mt-1.5 leading-relaxed">يفتح حقول السعر والأقساط فور الاختيار.</div>
+              </div>
             </div>
 
-            <div class="app-card-soft p-4">
-              <label for="nsSaleType" class="block text-sm font-extrabold mb-2">3. نوع العملية *</label>
-              <select id="nsSaleType" class="field-select" onchange="toggleSaleTypeFields()">
-                <option value="" selected>-- اختر نوع العملية (نقدي أو بالتقسيط) --</option>
-                <option value="cash">نقدي</option>
-                <option value="installment">بالتقسيط</option>
-              </select>
-            </div>
-
-            <div id="nsDetailsSection" class="app-card-soft p-4 hidden">
+            <div id="nsDetailsSection" class="app-card-soft p-4 hidden min-w-0">
               <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
-                <span class="text-sm font-extrabold">4. تفاصيل المنتج والسعر والعدد</span>
+                <span class="text-sm font-extrabold">5. تفاصيل السعر والعدد</span>
                 <span id="nsPriceSourceBadge" class="badge"></span>
               </div>
 
-              <div class="mb-3">
-                <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="mb-3 min-w-0">
+                <div class="flex items-center justify-between gap-2 mb-1 flex-wrap">
                   <label for="nsQty" class="block text-xs font-extrabold">العدد *</label>
                   <span id="nsStockHint" class="text-xs muted"></span>
                 </div>
@@ -2563,49 +2574,49 @@ document.addEventListener('click', function (e) {
               </div>
 
               <div id="nsCashPriceWrap" class="hidden space-y-3">
-                <div>
+                <div class="min-w-0">
                   <label for="nsCashPrice" class="block text-xs muted mb-1">سعر البيع النقدي (إجمالي الكمية) *</label>
                   <input id="nsCashPrice" type="text" inputmode="decimal" class="field-input font-bold" placeholder="0" oninput="onManualSalePriceInput('cash')">
                 </div>
-                <div id="nsCashProductSummary" class="app-card p-3 text-xs flex flex-wrap items-center justify-between gap-2"></div>
+                <div id="nsCashProductSummary" class="app-card p-3 text-xs flex flex-wrap items-center justify-between gap-2 break-words"></div>
               </div>
 
               <div id="nsInstallmentBox" class="hidden space-y-3">
-                <div>
+                <div class="min-w-0">
                   <label for="nsInstPrice" class="block text-xs muted mb-1">سعر البيع بالتقسيط (إجمالي الكمية) *</label>
                   <input id="nsInstPrice" type="text" inputmode="decimal" class="field-input font-bold" placeholder="0" oninput="onManualSalePriceInput('installment')">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                  <div>
+                  <div class="min-w-0">
                     <label for="nsDownPayment" class="block text-xs muted mb-1">المبلغ المقدم</label>
                     <input id="nsDownPayment" type="text" inputmode="decimal" value="0" class="field-input" oninput="recalcInstallmentFromTerms()">
                   </div>
-                  <div>
+                  <div class="min-w-0">
                     <label for="nsMonths" class="block text-xs muted mb-1">عدد الأشهر / الأقساط</label>
                     <input id="nsMonths" type="number" min="1" max="120" step="1" value="${esc(defaultMonths)}" class="field-input" oninput="recalcInstallmentFromTerms()">
                   </div>
-                  <div>
+                  <div class="min-w-0">
                     <label for="nsMonthlyInstallment" class="block text-xs muted mb-1">قيمة القسط الشهري *</label>
                     <input id="nsMonthlyInstallment" type="text" inputmode="decimal" value="0" class="field-input font-bold" style="color: var(--accent);" oninput="onManualMonthlyInstallmentInput()">
                   </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                  <div>
+                  <div class="min-w-0">
                     <label for="nsRemainingDisplay" class="block text-xs muted mb-1">المتبقي</label>
                     <input id="nsRemainingDisplay" type="text" readonly value="0" class="field-input font-extrabold" style="color: var(--warn); background: var(--surface-2);">
                   </div>
-                  <div>
+                  <div class="min-w-0">
                     <label for="nsNextDue" class="block text-xs muted mb-1">تاريخ أول قسط قادم</label>
                     <input id="nsNextDue" type="date" value="${addMonthsISO(t, 1)}" class="field-input" oninput="updateSalePreview()">
                   </div>
                 </div>
 
-                <div id="nsCalcSummary" class="app-card p-3 text-xs space-y-1"></div>
+                <div id="nsCalcSummary" class="app-card p-3 text-xs space-y-1 break-words"></div>
               </div>
 
-              <div class="mt-3 pt-3 border-t" style="border-color: var(--border);">
+              <div class="mt-3 pt-3 border-t min-w-0" style="border-color: var(--border);">
                 <label for="nsDate" class="block text-xs muted mb-1">تاريخ البيع</label>
                 <input id="nsDate" type="date" value="${t}" class="field-input" oninput="updateSalePreview()">
               </div>
@@ -3689,55 +3700,60 @@ document.addEventListener('click', function (e) {
       const showForm = !!(uiState.addCustomerFormOpen || editing);
 
       return `
-        <div class="app-card p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
+        <div class="app-card p-4 mb-4 flex flex-wrap items-center justify-between gap-3 min-w-0">
+          <div class="min-w-0">
             <h3 class="text-base font-extrabold">أسماء الزبائن المحفوظة (${fmtNum(DB.customers.length)})</h3>
-            <p class="text-xs muted">اضغط على اسم الزبون لعرض كافة تفاصيله وفواتيره ودفعاته</p>
+            <p class="text-xs muted mt-0.5">اضغط على اسم الزبون لعرض كافة تفاصيله وفواتيره ودفعاته</p>
           </div>
-          <button type="button" class="btn ${showForm ? 'btn-ghost' : 'btn-primary'} btn-sm" onclick="toggleAddCustomerForm()">
+          <button type="button" class="btn ${showForm ? 'btn-ghost' : 'btn-primary'} btn-sm shrink-0" onclick="toggleAddCustomerForm()">
             ${showForm ? '✕ إخفاء النموذج' : '➕ إضافة زبون'}
           </button>
         </div>
 
         ${showForm ? `
-          <div id="customerFormPanel" class="app-card p-5 mb-5" style="border-color: var(--accent); border-width: 2px;">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <h4 class="text-base font-extrabold">${editing ? `تعديل معلومات الزبون: ${esc(editing.name)}` : 'إضافة زبون جديد بكافة البيانات'}</h4>
+          <div id="customerFormPanel" class="app-card p-4 sm:p-5 mb-5 min-w-0" style="border-color: var(--accent); border-width: 2px;">
+            <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+              <h4 class="text-base font-extrabold break-words">${editing ? `تعديل معلومات الزبون: ${esc(editing.name)}` : 'إضافة زبون جديد بكافة البيانات'}</h4>
               <button type="button" class="btn btn-ghost btn-sm" onclick="cancelEditCustomer()">إلغاء</button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-              <div>
-                <label class="block text-xs muted mb-1">اسم الزبون *</label>
-                <input id="cusFName" type="text" class="field-input" value="${esc(editing ? (editing.name || '') : '')}" placeholder="الاسم الكامل">
+            <div class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="min-w-0">
+                  <label class="block text-xs muted mb-1">اسم الزبون *</label>
+                  <input id="cusFName" type="text" class="field-input" value="${esc(editing ? (editing.name || '') : '')}" placeholder="الاسم الكامل">
+                </div>
+                <div class="min-w-0">
+                  <label class="block text-xs muted mb-1">رقم الهاتف *</label>
+                  <input id="cusFPhone" type="tel" class="field-input" value="${esc(editing ? (editing.phone || '') : '')}" placeholder="07XXXXXXXXX">
+                </div>
+                <div class="min-w-0">
+                  <label class="block text-xs muted mb-1">رقم البطاقة</label>
+                  <input id="cusFId" type="text" class="field-input" value="${esc(editing ? (editing.idNumber || '') : '')}" placeholder="رقم البطاقة">
+                </div>
+                <div class="min-w-0">
+                  <label class="block text-xs muted mb-1">العنوان</label>
+                  <input id="cusFAddress" type="text" class="field-input" value="${esc(editing ? (editing.address || '') : '')}" placeholder="عنوان السكن">
+                </div>
               </div>
-              <div>
-                <label class="block text-xs muted mb-1">رقم الهاتف *</label>
-                <input id="cusFPhone" type="tel" class="field-input" value="${esc(editing ? (editing.phone || '') : '')}" placeholder="07XXXXXXXXX">
-              </div>
-              <div>
-                <label class="block text-xs muted mb-1">رقم البطاقة</label>
-                <input id="cusFId" type="text" class="field-input" value="${esc(editing ? (editing.idNumber || '') : '')}" placeholder="رقم البطاقة">
-              </div>
-              <div>
-                <label class="block text-xs muted mb-1">العنوان</label>
-                <input id="cusFAddress" type="text" class="field-input" value="${esc(editing ? (editing.address || '') : '')}" placeholder="عنوان السكن">
-              </div>
-              <div>
-                <label class="block text-xs muted mb-1">اسم الكفيل</label>
-                <input id="cusFGuaName" type="text" class="field-input" value="${esc(editing ? (editing.guarantorName || '') : '')}" placeholder="اسم الكفيل">
-              </div>
-              <div>
-                <label class="block text-xs muted mb-1">رقم بطاقة الكفيل</label>
-                <input id="cusFGuaId" type="text" class="field-input" value="${esc(editing ? (editing.guarantorId || '') : '')}" placeholder="رقم بطاقة الكفيل">
-              </div>
-              <div>
-                <label class="block text-xs muted mb-1">رقم هاتف الكفيل</label>
-                <input id="cusFGuaPhone" type="tel" class="field-input" value="${esc(editing ? (editing.guarantorPhone || '') : '')}" placeholder="هاتف الكفيل">
-              </div>
-              <div>
-                <label class="block text-xs muted mb-1">ملاحظات</label>
-                <input id="cusFNotes" type="text" class="field-input" value="${esc(editing ? (editing.notes || '') : '')}" placeholder="ملاحظات إضافية">
+
+              <div class="pt-2 border-t grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3" style="border-color: var(--border);">
+                <div class="min-w-0">
+                  <label class="block text-xs muted mb-1">اسم الكفيل</label>
+                  <input id="cusFGuaName" type="text" class="field-input" value="${esc(editing ? (editing.guarantorName || '') : '')}" placeholder="اسم الكفيل">
+                </div>
+                <div class="min-w-0">
+                  <label class="block text-xs muted mb-1">رقم بطاقة الكفيل</label>
+                  <input id="cusFGuaId" type="text" class="field-input" value="${esc(editing ? (editing.guarantorId || '') : '')}" placeholder="رقم بطاقة الكفيل">
+                </div>
+                <div class="min-w-0">
+                  <label class="block text-xs muted mb-1">رقم هاتف الكفيل</label>
+                  <input id="cusFGuaPhone" type="tel" class="field-input" value="${esc(editing ? (editing.guarantorPhone || '') : '')}" placeholder="هاتف الكفيل">
+                </div>
+                <div class="min-w-0">
+                  <label class="block text-xs muted mb-1">ملاحظات</label>
+                  <input id="cusFNotes" type="text" class="field-input" value="${esc(editing ? (editing.notes || '') : '')}" placeholder="ملاحظات إضافية">
+                </div>
               </div>
             </div>
 
@@ -3748,7 +3764,7 @@ document.addEventListener('click', function (e) {
           </div>
         ` : ''}
 
-        <div class="app-card p-4 mb-4">
+        <div class="app-card p-4 mb-4 min-w-0">
           <label for="customerSearchInput" class="block text-xs muted mb-1">بحث في أسماء الزبائن المحفوظة</label>
           <input id="customerSearchInput" type="text" class="field-input" placeholder="ابحث باسم الزبون..." value="${esc(uiState.customerSearch)}" oninput="updateSearchList('customers', this.value)">
         </div>
@@ -3758,21 +3774,21 @@ document.addEventListener('click', function (e) {
           ${filtered.length ? pageSlice('cus', filtered).map(c => {
             const st = getCustomerSummaryStats(c.id);
             return `
-              <div class="app-card p-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                  <div class="min-w-0">
-                    <button type="button" onclick="openCustomerDetail('${c.id}')" class="text-lg font-extrabold text-right cursor-pointer hover:underline" style="color: var(--accent); background: none; border: none; padding: 0;">
+              <div class="app-card p-4 min-w-0">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <button type="button" onclick="openCustomerDetail('${c.id}')" class="text-lg font-extrabold text-right cursor-pointer hover:underline break-words" style="color: var(--accent); background: none; border: none; padding: 0;">
                       ${esc(c.name)}
                     </button>
-                    <div class="text-xs muted mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-                      <span>عدد الفواتير: <b>${fmtNum(st.invoiceCount)}</b></span>
-                      <span>المبلغ الكلي: <b>${fmtNum(st.totalAmount)}</b></span>
+                    <div class="text-xs muted mt-1.5 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-4 gap-y-1.5">
+                      <span>الفواتير: <b>${fmtNum(st.invoiceCount)}</b></span>
+                      <span>الكلي: <b>${fmtNum(st.totalAmount)}</b></span>
                       <span>المسدد: <b style="color: var(--accent);">${fmtNum(st.paidAmount)}</b></span>
                       <span>المتبقي: <b style="color: ${st.remainingAmount > 0 ? 'var(--warn)' : 'var(--accent)'};">${fmtNum(st.remainingAmount)}</b></span>
                     </div>
                   </div>
 
-                  <div class="flex items-center gap-2 flex-wrap shrink-0">
+                  <div class="flex items-center gap-2 flex-wrap shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0" style="border-color: var(--border);">
                     <button type="button" class="btn btn-outline btn-sm" onclick="openCustomerInvoicesPrint('${c.id}')">طباعة فواتيره</button>
                     <button type="button" class="btn btn-ghost btn-sm" onclick="openEditCustomerFromList('${c.id}')">تعديل معلوماته</button>
                     <button type="button" class="btn btn-warn-soft btn-sm" onclick="confirmDeleteCustomer('${c.id}')">🗑️ حذف</button>
@@ -3806,60 +3822,60 @@ document.addEventListener('click', function (e) {
           showClose: true
         })}
 
-        <div class="space-y-4">
+        <div class="space-y-4 min-w-0">
           <div class="flex items-center gap-2 flex-wrap no-print">
             <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨️ طباعة فواتير الزبون</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="showCustomerStatement('${cus.id}')">🧾 كشف حساب</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="openEditCustomerFromList('${cus.id}')">✏️ تعديل معلوماته</button>
           </div>
 
-          <div class="app-card p-5">
+          <div class="app-card p-4 sm:p-5 min-w-0">
             <h3 class="text-base font-extrabold mb-3">بيانات الزبون والكفيل</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-sm">
-              <div class="app-card-soft p-3"><span class="text-xs muted block">الاسم</span><b>${esc(cus.name || '-')}</b></div>
-              <div class="app-card-soft p-3"><span class="text-xs muted block">رقم الهاتف</span><b>${esc(cus.phone || '-')}</b></div>
-              <div class="app-card-soft p-3"><span class="text-xs muted block">رقم البطاقة</span><b>${esc(cus.idNumber || '-')}</b></div>
-              <div class="app-card-soft p-3 sm:col-span-2 md:col-span-3"><span class="text-xs muted block">العنوان</span><b>${esc(cus.address || '-')}</b></div>
-              <div class="app-card-soft p-3"><span class="text-xs muted block">اسم الكفيل</span><b>${esc(cus.guarantorName || '-')}</b></div>
-              <div class="app-card-soft p-3"><span class="text-xs muted block">رقم بطاقة الكفيل</span><b>${esc(cus.guarantorId || '-')}</b></div>
-              <div class="app-card-soft p-3"><span class="text-xs muted block">رقم هاتف الكفيل</span><b>${esc(cus.guarantorPhone || '-')}</b></div>
+              <div class="app-card-soft p-3 min-w-0"><span class="text-xs muted block">الاسم</span><b class="break-words">${esc(cus.name || '-')}</b></div>
+              <div class="app-card-soft p-3 min-w-0"><span class="text-xs muted block">رقم الهاتف</span><b class="break-words">${esc(cus.phone || '-')}</b></div>
+              <div class="app-card-soft p-3 min-w-0"><span class="text-xs muted block">رقم البطاقة</span><b class="break-words">${esc(cus.idNumber || '-')}</b></div>
+              <div class="app-card-soft p-3 sm:col-span-2 md:col-span-3 min-w-0"><span class="text-xs muted block">العنوان</span><b class="break-words">${esc(cus.address || '-')}</b></div>
+              <div class="app-card-soft p-3 min-w-0"><span class="text-xs muted block">اسم الكفيل</span><b class="break-words">${esc(cus.guarantorName || '-')}</b></div>
+              <div class="app-card-soft p-3 min-w-0"><span class="text-xs muted block">رقم بطاقة الكفيل</span><b class="break-words">${esc(cus.guarantorId || '-')}</b></div>
+              <div class="app-card-soft p-3 min-w-0"><span class="text-xs muted block">رقم هاتف الكفيل</span><b class="break-words">${esc(cus.guarantorPhone || '-')}</b></div>
             </div>
-            ${cus.notes ? `<div class="mt-3 text-xs muted">ملاحظات: <b>${esc(cus.notes)}</b></div>` : ''}
+            ${cus.notes ? `<div class="mt-3 text-xs muted break-words">ملاحظات: <b>${esc(cus.notes)}</b></div>` : ''}
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="app-card p-4"><div class="text-xs muted">عدد الفواتير</div><div class="text-xl font-extrabold mt-1">${fmtNum(st.invoiceCount)}</div></div>
-            <div class="app-card p-4"><div class="text-xs muted">المبلغ الكلي</div><div class="text-xl font-extrabold mt-1">${fmtNum(st.totalAmount)}</div></div>
-            <div class="app-card p-4"><div class="text-xs muted">المسدد</div><div class="text-xl font-extrabold mt-1" style="color: var(--accent);">${fmtNum(st.paidAmount)}</div></div>
-            <div class="app-card p-4"><div class="text-xs muted">المتبقي</div><div class="text-xl font-extrabold mt-1" style="color: ${st.remainingAmount > 0 ? 'var(--warn)' : 'var(--accent)'};">${fmtNum(st.remainingAmount)}</div></div>
+            <div class="app-card p-4 min-w-0"><div class="text-xs muted">عدد الفواتير</div><div class="text-xl font-extrabold mt-1 break-words">${fmtNum(st.invoiceCount)}</div></div>
+            <div class="app-card p-4 min-w-0"><div class="text-xs muted">المبلغ الكلي</div><div class="text-xl font-extrabold mt-1 break-words">${fmtNum(st.totalAmount)}</div></div>
+            <div class="app-card p-4 min-w-0"><div class="text-xs muted">المسدد</div><div class="text-xl font-extrabold mt-1 break-words" style="color: var(--accent);">${fmtNum(st.paidAmount)}</div></div>
+            <div class="app-card p-4 min-w-0"><div class="text-xs muted">المتبقي</div><div class="text-xl font-extrabold mt-1 break-words" style="color: ${st.remainingAmount > 0 ? 'var(--warn)' : 'var(--accent)'};">${fmtNum(st.remainingAmount)}</div></div>
           </div>
 
-          <div class="space-y-3">
+          <div class="space-y-3 min-w-0">
             <h3 class="text-base font-extrabold">فواتير وأقساط ودفعات الزبون ${isPrintMode ? '(كشف للطباعة)' : ''}</h3>
             ${st.invoices.length ? st.invoices.map(s => {
               const pPaid = getSalePaid(s);
               const pRem = getSaleRemaining(s);
               return `
-                <div class="app-card p-5">
-                  <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b" style="border-color: var(--border);">
-                    <div>
+                <div class="app-card p-4 sm:p-5 min-w-0">
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b" style="border-color: var(--border);">
+                    <div class="min-w-0 flex-1">
                       <div class="flex items-center gap-2 flex-wrap">
                         <span class="font-extrabold text-base">فاتورة #${esc(s.invoiceNo)}</span>
                         <span class="badge ${s.saleType === 'installment' ? 'badge-warn' : ''}">${s.saleType === 'cash' ? 'نقدي' : 'تقسيط'}</span>
                         <span class="text-xs muted">${esc(s.date || '')}</span>
                       </div>
-                      <div class="text-sm font-bold mt-1">المادة: ${esc(s.itemName)} (العدد: ${fmtNum(s.qty || 1)})</div>
-                      <div class="no-print mt-1 text-xs font-bold" style="color: var(--accent);">
+                      <div class="text-sm font-bold mt-1 break-words">المادة: ${esc(s.itemName)} (العدد: ${fmtNum(s.qty || 1)})</div>
+                      <div class="no-print mt-1 text-xs font-bold break-words" style="color: var(--accent);">
                         (خاص بالمالك فقط) سعر الشراء للمادة: ${fmtNum(s.buyPrice || 0)}
                         ${s.saleType === 'cash'
                           ? ` • ربح النقدي: ${fmtNum(getCashProfit(toMain(s)))}`
                           : ` • الربح المتناقص الحالي: ${fmtNum(getDecreasingInstallmentProfit(toMain(s)))}`}
                       </div>
                       ${s.saleType === 'installment' ? `
-                        <div class="text-xs muted mt-0.5">القسط الشهري: <b>${mny(s, s.monthlyInstallment)}</b> ${s.nextDueDate ? `• الاستحقاق القادم: <b>${esc(s.nextDueDate)}</b>` : ''}</div>
+                        <div class="text-xs muted mt-0.5 break-words">القسط الشهري: <b>${mny(s, s.monthlyInstallment)}</b> ${s.nextDueDate ? `• الاستحقاق القادم: <b>${esc(s.nextDueDate)}</b>` : ''}</div>
                       ` : ''}
                     </div>
-                    <div class="text-left text-xs">
+                    <div class="text-right sm:text-left text-xs shrink-0 space-y-0.5">
                       <div>الإجمالي: <b>${mny(s, s.totalPrice)}</b></div>
                       <div>المسدد: <b style="color: var(--accent);">${mny(s, pPaid)}</b></div>
                       <div>المتبقي: <b style="color: ${pRem > 0 ? 'var(--warn)' : 'var(--accent)'};">${mny(s, pRem)}</b></div>
@@ -3872,17 +3888,17 @@ document.addEventListener('click', function (e) {
                       <table class="w-full text-sm border-collapse">
                         <thead>
                           <tr class="border-b" style="border-color: var(--border);">
-                            <th class="py-1.5 px-2 text-right">التاريخ</th>
-                            <th class="py-1.5 px-2 text-right">المبلغ</th>
+                            <th class="py-1.5 px-2 text-right whitespace-nowrap">التاريخ</th>
+                            <th class="py-1.5 px-2 text-right whitespace-nowrap">المبلغ</th>
                             <th class="py-1.5 px-2 text-right">ملاحظة</th>
                           </tr>
                         </thead>
                         <tbody>
                           ${s.payments.length ? s.payments.map(pay => `
                             <tr class="border-b" style="border-color: var(--border);">
-                              <td class="py-1.5 px-2">${esc(pay.date || '-')}</td>
-                              <td class="py-1.5 px-2 font-bold">${mny(s, pay.amount)}</td>
-                              <td class="py-1.5 px-2 muted">${esc(pay.note || '-')}</td>
+                              <td class="py-1.5 px-2 whitespace-nowrap">${esc(pay.date || '-')}</td>
+                              <td class="py-1.5 px-2 font-bold whitespace-nowrap">${mny(s, pay.amount)}</td>
+                              <td class="py-1.5 px-2 muted break-words">${esc(pay.note || '-')}</td>
                             </tr>
                           `).join('') : '<tr><td colspan="3" class="py-2 text-center muted">لا توجد دفعات مسجلة.</td></tr>'}
                         </tbody>
@@ -3942,51 +3958,51 @@ document.addEventListener('click', function (e) {
           <textarea id="customerDocPlainBuffer" class="sr-only" aria-hidden="true">${esc(docSummaryText)}</textarea>
         </div>
 
-        <article class="app-card p-6 max-w-3xl mx-auto">
+        <article class="app-card p-4 sm:p-6 max-w-3xl mx-auto min-w-0">
           ${(DB.settings && (DB.settings.businessName || DB.settings.businessPhone || DB.settings.businessAddress)) ? `
             <div class="pb-3 mb-4 border-b text-xs" style="border-color: var(--border);">
-              ${DB.settings.businessName ? `<div class="text-base font-extrabold">${esc(DB.settings.businessName)}</div>` : ''}
+              ${DB.settings.businessName ? `<div class="text-base font-extrabold break-words">${esc(DB.settings.businessName)}</div>` : ''}
               <div class="muted mt-0.5 flex flex-wrap gap-x-4 gap-y-1">
                 ${DB.settings.businessPhone ? `<span>الهاتف: <b>${esc(DB.settings.businessPhone)}</b></span>` : ''}
-                ${DB.settings.businessAddress ? `<span>العنوان: <b>${esc(DB.settings.businessAddress)}</b></span>` : ''}
+                ${DB.settings.businessAddress ? `<span class="break-words">العنوان: <b>${esc(DB.settings.businessAddress)}</b></span>` : ''}
               </div>
             </div>
           ` : ''}
 
           <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b" style="border-color: var(--border);">
-            <div>
+            <div class="min-w-0">
               <span class="badge mb-1">وصل / فاتورة زبون</span>
-              <h3 class="text-2xl font-extrabold">فاتورة رقم #${esc(sale.invoiceNo)}</h3>
+              <h3 class="text-2xl font-extrabold break-words">فاتورة رقم #${esc(sale.invoiceNo)}</h3>
               <p class="text-xs muted">تاريخ الإصدار: ${esc(sale.date || '-')}</p>
             </div>
-            <div class="text-left">
+            <div class="text-right sm:text-left shrink-0">
               <div class="text-xs muted">نوع العملية</div>
               <div class="text-base font-extrabold">${sale.saleType === 'cash' ? 'بيع نقدي' : 'بيع بالتقسيط'}</div>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-b text-sm" style="border-color: var(--border);">
-            <div>
+            <div class="min-w-0">
               <div class="text-xs muted">اسم الزبون</div>
-              <div class="font-bold">${esc(cus.name)}</div>
-              <div class="text-xs muted mt-1">الهاتف: ${esc(cus.phone || '-')} • رقم البطاقة: ${esc(cus.idNumber || '-')}</div>
-              <div class="text-xs muted mt-0.5">العنوان: ${esc(cus.address || '-')}</div>
+              <div class="font-bold break-words">${esc(cus.name)}</div>
+              <div class="text-xs muted mt-1 break-words">الهاتف: ${esc(cus.phone || '-')} • رقم البطاقة: ${esc(cus.idNumber || '-')}</div>
+              <div class="text-xs muted mt-0.5 break-words">العنوان: ${esc(cus.address || '-')}</div>
             </div>
-            <div>
+            <div class="min-w-0">
               <div class="text-xs muted">بيانات الكفيل</div>
-              <div class="font-bold">${esc(cus.guarantorName || '-')}</div>
-              <div class="text-xs muted mt-1">بطاقة الكفيل: ${esc(cus.guarantorId || '-')} • هاتف الكفيل: ${esc(cus.guarantorPhone || '-')}</div>
+              <div class="font-bold break-words">${esc(cus.guarantorName || '-')}</div>
+              <div class="text-xs muted mt-1 break-words">بطاقة الكفيل: ${esc(cus.guarantorId || '-')} • هاتف الكفيل: ${esc(cus.guarantorPhone || '-')}</div>
             </div>
           </div>
 
           <div class="py-4 border-b" style="border-color: var(--border);">
             <div class="text-xs font-bold muted mb-2">تفاصيل المادة</div>
             <div class="app-card-soft p-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div class="text-base font-extrabold">${esc(sale.itemName)}</div>
+              <div class="min-w-0">
+                <div class="text-base font-extrabold break-words">${esc(sale.itemName)}</div>
                 <div class="text-xs muted">العدد: ${fmtNum(sale.qty || 1)}</div>
               </div>
-              <div class="text-left">
+              <div class="text-right sm:text-left shrink-0">
                 <div class="text-xs muted">قيمة العقد / الفاتورة</div>
                 <div class="text-xl font-extrabold" style="color: var(--accent);">${mny(sale, sale.totalPrice)}</div>
               </div>
@@ -3994,9 +4010,9 @@ document.addEventListener('click', function (e) {
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 py-4 border-b text-center" style="border-color: var(--border);">
-            <div class="app-card-soft p-3"><div class="text-xs muted">الإجمالي الكلي</div><div class="text-lg font-extrabold mt-0.5">${mny(sale, sale.totalPrice)}</div></div>
-            <div class="app-card-soft p-3"><div class="text-xs muted">إجمالي المدفوع</div><div class="text-lg font-extrabold mt-0.5" style="color: var(--accent);">${mny(sale, paid)}</div></div>
-            <div class="app-card-soft p-3"><div class="text-xs muted">الرصيد المتبقي</div><div class="text-lg font-extrabold mt-0.5" style="color: ${rem > 0 ? 'var(--warn)' : 'var(--accent)'};">${mny(sale, rem)}</div></div>
+            <div class="app-card-soft p-3 min-w-0"><div class="text-xs muted">الإجمالي الكلي</div><div class="text-lg font-extrabold mt-0.5 break-words">${mny(sale, sale.totalPrice)}</div></div>
+            <div class="app-card-soft p-3 min-w-0"><div class="text-xs muted">إجمالي المدفوع</div><div class="text-lg font-extrabold mt-0.5 break-words" style="color: var(--accent);">${mny(sale, paid)}</div></div>
+            <div class="app-card-soft p-3 min-w-0"><div class="text-xs muted">الرصيد المتبقي</div><div class="text-lg font-extrabold mt-0.5 break-words" style="color: ${rem > 0 ? 'var(--warn)' : 'var(--accent)'};">${mny(sale, rem)}</div></div>
           </div>
 
           ${sale.saleType === 'installment' ? `
@@ -4013,17 +4029,17 @@ document.addEventListener('click', function (e) {
               <table class="w-full text-sm border-collapse">
                 <thead>
                   <tr class="border-b" style="border-color: var(--border);">
-                    <th class="py-2 px-3 text-right">التاريخ</th>
-                    <th class="py-2 px-3 text-right">المبلغ المدفوع</th>
+                    <th class="py-2 px-3 text-right whitespace-nowrap">التاريخ</th>
+                    <th class="py-2 px-3 text-right whitespace-nowrap">المبلغ المدفوع</th>
                     <th class="py-2 px-3 text-right">البيان</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${sale.payments.length ? sale.payments.map(p => `
                     <tr class="border-b" style="border-color: var(--border);">
-                      <td class="py-2 px-3">${esc(p.date || '-')}</td>
-                      <td class="py-2 px-3 font-bold">${mny(sale, p.amount)}</td>
-                      <td class="py-2 px-3 muted">${esc(p.note || 'دفعة مسددة')}</td>
+                      <td class="py-2 px-3 whitespace-nowrap">${esc(p.date || '-')}</td>
+                      <td class="py-2 px-3 font-bold whitespace-nowrap">${mny(sale, p.amount)}</td>
+                      <td class="py-2 px-3 muted break-words">${esc(p.note || 'دفعة مسددة')}</td>
                     </tr>
                   `).join('') : '<tr><td colspan="3" class="py-3 text-center muted">لا توجد دفعات مسجلة.</td></tr>'}
                 </tbody>
@@ -4037,8 +4053,21 @@ document.addEventListener('click', function (e) {
     function copyCustomerDocText() {
       const buf = document.getElementById('customerDocPlainBuffer');
       if (!buf) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(buf.value)
+          .then(() => showToast('تم نسخ تفاصيل الوصل للزبون'))
+          .catch(() => fallbackCopyText(buf.value));
+        return;
+      }
+      fallbackCopyText(buf.value);
+    }
+
+    function fallbackCopyText(text) {
       const temp = document.createElement('textarea');
-      temp.value = buf.value;
+      temp.value = text;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
       document.body.appendChild(temp);
       temp.select();
       try {
@@ -5450,56 +5479,56 @@ function restoreAutoWeeklyBackup() {
           showClose: true
         })}
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
-          <div class="app-card p-5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+          <div class="app-card p-4 sm:p-5 min-w-0">
             <div class="text-xs muted font-bold mb-1">إجمالي رؤوس الأموال</div>
-            <div class="text-2xl font-extrabold" style="color: var(--accent);">${fmtNum(totalCapital)}</div>
+            <div class="text-xl sm:text-2xl font-extrabold break-words" style="color: var(--accent);">${fmtNum(totalCapital)}</div>
             <div class="text-xs muted mt-1">عدد المستثمرين: ${fmtNum(DB.investors.length)}</div>
           </div>
-          <div class="app-card p-5">
+          <div class="app-card p-4 sm:p-5 min-w-0">
             <div class="text-xs muted font-bold mb-1">المبالغ المستخدمة (سعر الشراء)</div>
-            <div class="text-2xl font-extrabold" style="color: var(--warn);">${fmtNum(totalUsedCost)}</div>
+            <div class="text-xl sm:text-2xl font-extrabold break-words" style="color: var(--warn);">${fmtNum(totalUsedCost)}</div>
             <div class="text-xs muted mt-1">مجموع أسعار شراء حسابات الزبائن</div>
           </div>
-          <div class="app-card p-5">
+          <div class="app-card p-4 sm:p-5 min-w-0">
             <div class="text-xs muted font-bold mb-1">المتبقي من رأس المال</div>
-            <div class="text-2xl font-extrabold" style="color: ${totalRemainingCap < 0 ? 'var(--warn)' : 'var(--accent)'};">${fmtNum(totalRemainingCap)}</div>
+            <div class="text-xl sm:text-2xl font-extrabold break-words" style="color: ${totalRemainingCap < 0 ? 'var(--warn)' : 'var(--accent)'};">${fmtNum(totalRemainingCap)}</div>
             <div class="text-xs muted mt-1">رأس المال − مجموع أسعار الشراء</div>
           </div>
-          <div class="app-card p-5">
+          <div class="app-card p-4 sm:p-5 min-w-0">
             <div class="text-xs muted font-bold mb-1">إجمالي حصص الأرباح المتوقعة</div>
-            <div class="text-2xl font-extrabold" style="color: var(--accent);">${fmtNum(totalProfitShare)}</div>
+            <div class="text-xl sm:text-2xl font-extrabold break-words" style="color: var(--accent);">${fmtNum(totalProfitShare)}</div>
             <div class="text-xs muted mt-1">مجموع حصص الأرباح للمستثمرين</div>
           </div>
         </div>
 
-        <div class="app-card p-5 mb-5">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <h3 class="text-base font-extrabold">${editing ? `تعديل بيانات المستثمر: ${esc(editing.name)}` : 'إضافة مستثمر جديد'}</h3>
+        <div class="app-card p-4 sm:p-5 mb-5 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+            <h3 class="text-base font-extrabold break-words">${editing ? `تعديل بيانات المستثمر: ${esc(editing.name)}` : 'إضافة مستثمر جديد'}</h3>
             ${editing ? '<button type="button" class="btn btn-ghost btn-sm" onclick="cancelEditInvestor()">إلغاء التعديل</button>' : ''}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
-            <div>
+            <div class="min-w-0">
               <label class="block text-xs muted mb-1">اسم المستثمر *</label>
               <input id="invFName" type="text" class="field-input" value="${esc(editing ? editing.name : '')}" placeholder="اسم المستثمر">
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-xs muted mb-1">رقم الهاتف</label>
               <input id="invFPhone" type="tel" class="field-input" value="${esc(editing ? editing.phone : '')}" placeholder="07XXXXXXXXX">
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-xs muted mb-1">رأس المال *</label>
               <input id="invFCapital" type="text" inputmode="decimal" class="field-input" value="${esc(editing ? fmtNum(editing.capital) : '')}" placeholder="0" oninput="formatMoneyField(this, true)">
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-xs muted mb-1">نسبة الملكية (%)</label>
               <input id="invFShare" type="number" min="0" max="100" step="0.1" class="field-input" value="${esc(editing ? editing.sharePercent : 0)}">
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-xs muted mb-1">حصة الربح المتوقعة</label>
               <input id="invFProfitShare" type="text" inputmode="decimal" class="field-input" value="${esc(editing ? fmtNum(editing.expectedProfitShare) : '')}" placeholder="0" oninput="formatMoneyField(this, true)">
             </div>
-            <div class="sm:col-span-2 md:col-span-5">
+            <div class="sm:col-span-2 md:col-span-5 min-w-0">
               <label class="block text-xs muted mb-1">ملاحظات</label>
               <input id="invFNotes" type="text" class="field-input" value="${esc(editing ? editing.notes : '')}" placeholder="ملاحظات إضافية">
             </div>
@@ -5518,35 +5547,35 @@ function restoreAutoWeeklyBackup() {
             const isSelected = activeAccInv && activeAccInv.id === inv.id;
 
             return `
-              <div class="app-card p-5" style="${isSelected ? 'border-color: var(--accent); border-width: 2px;' : ''}">
+              <div class="app-card p-4 sm:p-5 min-w-0" style="${isSelected ? 'border-color: var(--accent); border-width: 2px;' : ''}">
                 <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <div class="text-lg font-extrabold">${esc(inv.name)}</div>
-                    <div class="text-xs muted">${esc(inv.phone || 'بدون هاتف')} • نسبة المشاركة: <b>${fmtNum(inv.sharePercent)}%</b> • حسابات الزبائن: <b>${fmtNum(invAccCount)}</b></div>
+                  <div class="min-w-0">
+                    <div class="text-lg font-extrabold break-words">${esc(inv.name)}</div>
+                    <div class="text-xs muted mt-0.5 break-words">${esc(inv.phone || 'بدون هاتف')} • نسبة المشاركة: <b>${fmtNum(inv.sharePercent)}%</b> • حسابات الزبائن: <b>${fmtNum(invAccCount)}</b></div>
                   </div>
-                  <span class="badge">مستثمر</span>
+                  <span class="badge shrink-0">مستثمر</span>
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-center">
-                  <div class="app-card-soft p-2.5">
+                  <div class="app-card-soft p-2.5 min-w-0">
                     <div class="text-[11px] muted">رأس المال</div>
-                    <div class="text-sm font-extrabold" style="color: var(--accent);">${fmtNum(cap)}</div>
+                    <div class="text-sm font-extrabold break-words" style="color: var(--accent);">${fmtNum(cap)}</div>
                   </div>
-                  <div class="app-card-soft p-2.5">
+                  <div class="app-card-soft p-2.5 min-w-0">
                     <div class="text-[11px] muted">المستخدم (شراء)</div>
-                    <div class="text-sm font-extrabold" style="color: var(--warn);">${fmtNum(usedCost)}</div>
+                    <div class="text-sm font-extrabold break-words" style="color: var(--warn);">${fmtNum(usedCost)}</div>
                   </div>
-                  <div class="app-card-soft p-2.5">
+                  <div class="app-card-soft p-2.5 min-w-0">
                     <div class="text-[11px] muted">المتبقي من رأس المال</div>
-                    <div class="text-sm font-extrabold" style="color: ${remCap < 0 ? 'var(--warn)' : 'var(--accent)'};">${fmtNum(remCap)}</div>
+                    <div class="text-sm font-extrabold break-words" style="color: ${remCap < 0 ? 'var(--warn)' : 'var(--accent)'};">${fmtNum(remCap)}</div>
                   </div>
-                  <div class="app-card-soft p-2.5">
+                  <div class="app-card-soft p-2.5 min-w-0">
                     <div class="text-[11px] muted">حصة الربح</div>
-                    <div class="text-sm font-extrabold">${fmtNum(inv.expectedProfitShare)}</div>
+                    <div class="text-sm font-extrabold break-words">${fmtNum(inv.expectedProfitShare)}</div>
                   </div>
                 </div>
 
-                ${inv.notes ? `<div class="text-xs muted mt-2.5">${esc(inv.notes)}</div>` : ''}
+                ${inv.notes ? `<div class="text-xs muted mt-2.5 break-words">${esc(inv.notes)}</div>` : ''}
 
                 <div class="mt-3 pt-3 border-t flex items-center gap-2 flex-wrap" style="border-color: var(--border);">
                   <button type="button" class="btn ${isSelected ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="selectInvestorAccountsPanel('${inv.id}')">📋 حسابات الزبائن (${fmtNum(invAccCount)})</button>
@@ -5559,11 +5588,11 @@ function restoreAutoWeeklyBackup() {
         </div>
 
         ${activeAccInv ? `
-          <div class="app-card p-5 mb-5" style="border-color: var(--accent); border-width: 2px;">
+          <div class="app-card p-4 sm:p-5 mb-5 min-w-0" style="border-color: var(--accent); border-width: 2px;">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div>
-                <h3 class="text-base font-extrabold">حسابات الزبائن الخاصة بالمستثمر: ${esc(activeAccInv.name)}</h3>
-                <p class="text-xs muted">تسجيل الزبائن والموبايلات أو المواد، وأسعار الشراء والتقسيط، وحساب الأرباح ونسبة الطرفين وحساب المتبقي من رأس المال</p>
+              <div class="min-w-0">
+                <h3 class="text-base font-extrabold break-words">حسابات الزبائن الخاصة بالمستثمر: ${esc(activeAccInv.name)}</h3>
+                <p class="text-xs muted mt-0.5">تسجيل الزبائن والموبايلات أو المواد، وأسعار الشراء والتقسيط، وحساب الأرباح ونسبة الطرفين وحساب المتبقي من رأس المال</p>
               </div>
               ${DB.investors.length > 1 ? `
                 <select aria-label="اختر المستثمر" class="field-select w-full sm:w-auto min-w-[200px]" onchange="selectInvestorAccountsPanel(this.value)">
@@ -5573,67 +5602,67 @@ function restoreAutoWeeklyBackup() {
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-4 text-center">
-              <div class="app-card-soft p-2.5">
+              <div class="app-card-soft p-2.5 min-w-0">
                 <div class="text-[11px] muted">رأس المال</div>
-                <div class="text-sm font-extrabold" style="color: var(--accent);">${fmtNum(activeAccInv.capital)}</div>
+                <div class="text-sm font-extrabold break-words" style="color: var(--accent);">${fmtNum(activeAccInv.capital)}</div>
               </div>
-              <div class="app-card-soft p-2.5">
+              <div class="app-card-soft p-2.5 min-w-0">
                 <div class="text-[11px] muted">المستخدم (أسعار الشراء)</div>
-                <div class="text-sm font-extrabold" style="color: var(--warn);">${fmtNum(getInvestorUsedPurchaseCost(activeAccInv))}</div>
+                <div class="text-sm font-extrabold break-words" style="color: var(--warn);">${fmtNum(getInvestorUsedPurchaseCost(activeAccInv))}</div>
               </div>
-              <div class="app-card-soft p-2.5">
+              <div class="app-card-soft p-2.5 min-w-0">
                 <div class="text-[11px] muted">المتبقي من رأس المال</div>
-                <div class="text-sm font-extrabold" style="color: ${getInvestorRemainingCapital(activeAccInv) < 0 ? 'var(--warn)' : 'var(--accent)'};">${fmtNum(getInvestorRemainingCapital(activeAccInv))}</div>
+                <div class="text-sm font-extrabold break-words" style="color: ${getInvestorRemainingCapital(activeAccInv) < 0 ? 'var(--warn)' : 'var(--accent)'};">${fmtNum(getInvestorRemainingCapital(activeAccInv))}</div>
               </div>
-              <div class="app-card-soft p-2.5">
+              <div class="app-card-soft p-2.5 min-w-0">
                 <div class="text-[11px] muted">إجمالي مبيعات التقسيط</div>
-                <div class="text-sm font-extrabold">${fmtNum(accSummary.totalInstSales)}</div>
+                <div class="text-sm font-extrabold break-words">${fmtNum(accSummary.totalInstSales)}</div>
               </div>
-              <div class="app-card-soft p-2.5">
+              <div class="app-card-soft p-2.5 min-w-0">
                 <div class="text-[11px] muted">إجمالي الربح</div>
-                <div class="text-sm font-extrabold" style="color: var(--accent);">${fmtNum(accSummary.totalProfit)}</div>
+                <div class="text-sm font-extrabold break-words" style="color: var(--accent);">${fmtNum(accSummary.totalProfit)}</div>
               </div>
-              <div class="app-card-soft p-2.5">
+              <div class="app-card-soft p-2.5 min-w-0">
                 <div class="text-[11px] muted">إجمالي حصة النسبة</div>
-                <div class="text-sm font-extrabold" style="color: var(--accent);">${fmtNum(accSummary.totalPartyShare)}</div>
+                <div class="text-sm font-extrabold break-words" style="color: var(--accent);">${fmtNum(accSummary.totalPartyShare)}</div>
               </div>
             </div>
 
-            <div class="app-card-soft p-4 mb-4">
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="text-sm font-extrabold">${editingAcc ? `تعديل حساب الزبون: ${esc(editingAcc.buyerName)}` : 'إضافة حساب زبون جديد للمستثمر'}</span>
+            <div class="app-card-soft p-4 mb-4 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                <span class="text-sm font-extrabold break-words">${editingAcc ? `تعديل حساب الزبون: ${esc(editingAcc.buyerName)}` : 'إضافة حساب زبون جديد للمستثمر'}</span>
                 ${editingAcc ? '<button type="button" class="btn btn-ghost btn-sm" onclick="cancelEditInvestorAccount()">إلغاء التعديل</button>' : ''}
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                <div>
+                <div class="min-w-0">
                   <label class="block text-xs muted mb-1">اسم المشتري / الزبون *</label>
                   <input id="iacBuyerName" type="text" class="field-input" value="${esc(editingAcc ? editingAcc.buyerName : '')}" placeholder="اسم الزبون">
                 </div>
-                <div>
+                <div class="min-w-0">
                   <label class="block text-xs muted mb-1">نوع الموبايل / المادة *</label>
                   <input id="iacDeviceType" type="text" class="field-input" value="${esc(editingAcc ? editingAcc.deviceType : '')}" placeholder="مثال: سامسونج A55 أو مادة">
                 </div>
-                <div>
+                <div class="min-w-0">
                   <label class="block text-xs muted mb-1">العدد</label>
                   <input id="iacQty" type="number" min="1" step="1" class="field-input" value="${esc(editingAcc ? (editingAcc.qty || 1) : 1)}">
                 </div>
-                <div>
+                <div class="min-w-0">
                   <label class="block text-xs muted mb-1">سعر الشراء *</label>
                   <input id="iacPurchasePrice" type="text" inputmode="decimal" class="field-input" value="${esc(editingAcc ? fmtNum(editingAcc.purchasePrice) : '')}" placeholder="0" oninput="formatMoneyField(this, true); recalcInvestorAccountPreview()">
                 </div>
-                <div>
+                <div class="min-w-0">
                   <label class="block text-xs muted mb-1">سعر التقسيط *</label>
                   <input id="iacInstallmentPrice" type="text" inputmode="decimal" class="field-input" value="${esc(editingAcc ? fmtNum(editingAcc.installmentPrice) : '')}" placeholder="0" oninput="formatMoneyField(this, true); recalcInvestorAccountPreview()">
                 </div>
-                <div>
+                <div class="min-w-0">
                   <label class="block text-xs muted mb-1">نسبة الربح (%)</label>
                   <input id="iacProfitPercent" type="number" min="0" max="100" step="0.1" class="field-input" value="${esc(editingAcc ? editingAcc.profitPercent : 50)}" oninput="recalcInvestorAccountPreview()">
                 </div>
-                <div>
+                <div class="min-w-0">
                   <label class="block text-xs muted mb-1">تاريخ العقد</label>
                   <input id="iacContractDate" type="date" class="field-input" value="${esc(editingAcc ? editingAcc.contractDate : todayISO())}">
                 </div>
-                <div>
+                <div class="min-w-0">
                   <label class="block text-xs muted mb-1">حالة التسديد</label>
                   <select id="iacPaymentStatus" class="field-select">
                     <option value="مستمر" ${(!editingAcc || editingAcc.paymentStatus === 'مستمر') ? 'selected' : ''}>مستمر</option>
@@ -5656,18 +5685,18 @@ function restoreAutoWeeklyBackup() {
               <table class="w-full text-sm border-collapse">
                 <thead>
                   <tr class="border-b" style="border-color: var(--border);">
-                    <th class="py-2 px-2.5 text-right">#</th>
-                    <th class="py-2 px-2.5 text-right">المشتري</th>
-                    <th class="py-2 px-2.5 text-right">الموبايل / المادة</th>
-                    <th class="py-2 px-2.5 text-right">العدد</th>
-                    <th class="py-2 px-2.5 text-right">سعر الشراء</th>
-                    <th class="py-2 px-2.5 text-right">سعر التقسيط</th>
-                    <th class="py-2 px-2.5 text-right">الربح</th>
-                    <th class="py-2 px-2.5 text-right">النسبة %</th>
-                    <th class="py-2 px-2.5 text-right">حصة النسبة</th>
-                    <th class="py-2 px-2.5 text-right">تاريخ العقد</th>
-                    <th class="py-2 px-2.5 text-right">حالة التسديد</th>
-                    <th class="py-2 px-2.5 text-right">إجراءات</th>
+                    <th class="py-2 px-2.5 text-right whitespace-nowrap">#</th>
+                    <th class="py-2 px-2.5 text-right whitespace-nowrap">المشتري</th>
+                    <th class="py-2 px-2.5 text-right whitespace-nowrap">الموبايل / المادة</th>
+                    <th class="py-2 px-2.5 text-right whitespace-nowrap">العدد</th>
+                    <th class="py-2 px-2.5 text-right whitespace-nowrap">سعر الشراء</th>
+                    <th class="py-2 px-2.5 text-right whitespace-nowrap">سعر التقسيط</th>
+                    <th class="py-2 px-2.5 text-right whitespace-nowrap">الربح</th>
+                    <th class="py-2 px-2.5 text-right whitespace-nowrap">النسبة %</th>
+                    <th class="py-2 px-2.5 text-right whitespace-nowrap">حصة النسبة</th>
+                    <th class="py-2 px-2.5 text-right whitespace-nowrap">تاريخ العقد</th>
+                    <th class="py-2 px-2.5 text-right whitespace-nowrap">حالة التسديد</th>
+                    <th class="py-2 px-2.5 text-right whitespace-nowrap">إجراءات</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -5679,18 +5708,18 @@ function restoreAutoWeeklyBackup() {
                     const share = profit * (pct / 100);
                     return `
                       <tr class="border-b" style="border-color: var(--border);">
-                        <td class="py-2 px-2.5">${idx + 1}</td>
-                        <td class="py-2 px-2.5 font-bold">${esc(acc.buyerName)}</td>
-                        <td class="py-2 px-2.5">${esc(acc.deviceType)}</td>
-                        <td class="py-2 px-2.5">${fmtNum(acc.qty || 1)}</td>
-                        <td class="py-2 px-2.5" style="color: var(--warn);">${fmtNum(buy)}</td>
-                        <td class="py-2 px-2.5">${fmtNum(inst)}</td>
-                        <td class="py-2 px-2.5 font-bold" style="color: var(--accent);">${fmtNum(profit)}</td>
-                        <td class="py-2 px-2.5">${fmtNum(pct)}%</td>
-                        <td class="py-2 px-2.5 font-extrabold" style="color: var(--accent);">${fmtNum(share)}</td>
-                        <td class="py-2 px-2.5 text-xs muted">${esc(acc.contractDate || '-')}</td>
-                        <td class="py-2 px-2.5"><span class="badge ${acc.paymentStatus === 'متأخر' ? 'badge-warn' : ''}">${esc(acc.paymentStatus || 'مستمر')}</span></td>
-                        <td class="py-2 px-2.5">
+                        <td class="py-2 px-2.5 whitespace-nowrap">${idx + 1}</td>
+                        <td class="py-2 px-2.5 font-bold whitespace-nowrap">${esc(acc.buyerName)}</td>
+                        <td class="py-2 px-2.5 whitespace-nowrap">${esc(acc.deviceType)}</td>
+                        <td class="py-2 px-2.5 whitespace-nowrap">${fmtNum(acc.qty || 1)}</td>
+                        <td class="py-2 px-2.5 whitespace-nowrap" style="color: var(--warn);">${fmtNum(buy)}</td>
+                        <td class="py-2 px-2.5 whitespace-nowrap">${fmtNum(inst)}</td>
+                        <td class="py-2 px-2.5 font-bold whitespace-nowrap" style="color: var(--accent);">${fmtNum(profit)}</td>
+                        <td class="py-2 px-2.5 whitespace-nowrap">${fmtNum(pct)}%</td>
+                        <td class="py-2 px-2.5 font-extrabold whitespace-nowrap" style="color: var(--accent);">${fmtNum(share)}</td>
+                        <td class="py-2 px-2.5 text-xs muted whitespace-nowrap">${esc(acc.contractDate || '-')}</td>
+                        <td class="py-2 px-2.5 whitespace-nowrap"><span class="badge ${acc.paymentStatus === 'متأخر' ? 'badge-warn' : ''}">${esc(acc.paymentStatus || 'مستمر')}</span></td>
+                        <td class="py-2 px-2.5 whitespace-nowrap">
                           <div class="flex items-center gap-1.5">
                             <button type="button" class="btn btn-ghost btn-sm" onclick="startEditInvestorAccount('${acc.id}')">✏️</button>
                             <button type="button" class="btn btn-warn-soft btn-sm" onclick="confirmDeleteInvestorAccount('${activeAccInv.id}','${acc.id}')">🗑️</button>
@@ -5705,17 +5734,17 @@ function restoreAutoWeeklyBackup() {
           </div>
         ` : ''}
 
-        <div class="app-card p-5 mb-5">
+        <div class="app-card p-4 sm:p-5 mb-5 min-w-0">
           <h3 class="text-base font-extrabold mb-3">تسجيل حركة مالية للمستثمر</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
-            <div>
+            <div class="min-w-0">
               <label class="block text-xs muted mb-1">المستثمر *</label>
               <select id="itxInvestorSelect" class="field-select">
                 <option value="">-- اختر المستثمر --</option>
                 ${DB.investors.map(inv => `<option value="${esc(inv.id)}">${esc(inv.name)}</option>`).join('')}
               </select>
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-xs muted mb-1">نوع الحركة *</label>
               <select id="itxTypeSelect" class="field-select">
                 <option value="capital">إضافة رأس مال</option>
@@ -5723,15 +5752,15 @@ function restoreAutoWeeklyBackup() {
                 <option value="withdrawal">سحب / صرف</option>
               </select>
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-xs muted mb-1">المبلغ *</label>
               <input id="itxAmountInput" type="text" inputmode="decimal" class="field-input" placeholder="0" oninput="formatMoneyField(this, true)">
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-xs muted mb-1">التاريخ</label>
               <input id="itxDateInput" type="date" class="field-input" value="${todayISO()}">
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-xs muted mb-1">ملاحظة</label>
               <input id="itxNoteInput" type="text" class="field-input" placeholder="ملاحظة الحركة">
             </div>
@@ -5741,18 +5770,18 @@ function restoreAutoWeeklyBackup() {
           </div>
         </div>
 
-        <div class="app-card p-5">
+        <div class="app-card p-4 sm:p-5 min-w-0">
           <h3 class="text-base font-extrabold mb-3">سجل حركات المستثمرين</h3>
           <div class="space-y-2.5">
             ${DB.investorTransactions.length ? DB.investorTransactions.slice().reverse().map(tx => {
               const inv = DB.investors.find(x => x.id === tx.investorId);
               return `
-                <div class="app-card-soft p-3.5 flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div class="text-sm font-bold">${esc(inv ? inv.name : 'مستثمر')} • <span class="badge">${esc(INV_TX_LABELS[tx.type] || tx.type)}</span></div>
-                    <div class="text-xs muted mt-0.5">${esc(tx.date || '-')} ${tx.note ? `• ${esc(tx.note)}` : ''}</div>
+                <div class="app-card-soft p-3.5 flex flex-wrap items-center justify-between gap-2 min-w-0">
+                  <div class="min-w-0 flex-1">
+                    <div class="text-sm font-bold break-words">${esc(inv ? inv.name : 'مستثمر')} • <span class="badge">${esc(INV_TX_LABELS[tx.type] || tx.type)}</span></div>
+                    <div class="text-xs muted mt-0.5 break-words">${esc(tx.date || '-')} ${tx.note ? `• ${esc(tx.note)}` : ''}</div>
                   </div>
-                  <div class="text-base font-extrabold" style="color: ${tx.type === 'withdrawal' ? 'var(--warn)' : 'var(--accent)'};">${fmtNum(tx.amount)}</div>
+                  <div class="text-base font-extrabold shrink-0" style="color: ${tx.type === 'withdrawal' ? 'var(--warn)' : 'var(--accent)'};">${fmtNum(tx.amount)}</div>
                 </div>
               `;
             }).join('') : '<div class="text-center text-xs muted py-4">لا توجد حركات مسجلة للمستثمرين بعد.</div>'}
@@ -5760,7 +5789,6 @@ function restoreAutoWeeklyBackup() {
         </div>
       `;
     }
-
     /* =========================================================================
        11. MAIN RENDER DISPATCHER & INITIALIZATION
        ========================================================================= */
@@ -5800,35 +5828,52 @@ function restoreAutoWeeklyBackup() {
       }
     }
 
-    function renderApp() {
+   function renderApp() {
       window.__curCtx = null;
       if (loadedStoreKey !== getEffectiveStorageKey()) syncDBWithSalesSession();
+
       const root = document.getElementById('appRoot');
       if (!root) return;
-      updateHeaderControls();
+
+      if (typeof updateHeaderControls === 'function') {
+        try { updateHeaderControls(); }
+        catch (e) { console.error('[updateHeaderControls]', e); }
+      }
+
+      const screen = navState.screen || 'home';
+      const hasSalesSession = !!getActiveSalesSession();
+      const salesViews = {
+        sales_sub: () => renderSalesSubView(),
+        due_detail: () => renderInstallmentDetailView(),
+        customer_detail: () => renderCustomerFullDetailView(),
+        customer_doc: () => renderCustomerDocumentView()
+      };
 
       let html = '';
-      if (navState.screen === 'home') html = renderHomeScreen();
-      else if (navState.screen === 'sales_hub') html = renderSalesHub();
-      else if (navState.screen === 'sales_sub') {
-        html = getActiveSalesSession() ? renderSalesSubView() : renderSalesAuthGate();
-      } else if (navState.screen === 'due_detail') {
-        html = getActiveSalesSession() ? renderInstallmentDetailView() : renderSalesAuthGate();
-      } else if (navState.screen === 'customer_detail') {
-        html = getActiveSalesSession() ? renderCustomerFullDetailView() : renderSalesAuthGate();
-      } else if (navState.screen === 'customer_doc') {
-        html = getActiveSalesSession() ? renderCustomerDocumentView() : renderSalesAuthGate();
-      } else if (navState.screen === 'investors_hub') html = renderInvestorsHub();
-      else html = renderHomeScreen();
+      if (screen === 'home') {
+        html = renderHomeScreen();
+      } else if (screen === 'sales_hub') {
+        html = renderSalesHub();
+      } else if (Object.prototype.hasOwnProperty.call(salesViews, screen)) {
+        html = hasSalesSession ? salesViews[screen]() : renderSalesAuthGate();
+      } else if (screen === 'investors_hub') {
+        html = renderInvestorsHub();
+      } else {
+        html = renderHomeScreen();
+      }
 
       root.innerHTML = html;
-      if (navState.screen === 'home' && typeof window.mountHomeSubAccounts === 'function') {
+
+      if (screen === 'home' && typeof window.mountHomeSubAccounts === 'function') {
         try { window.mountHomeSubAccounts(); }
         catch (e) { console.error('[mountHomeSubAccounts]', e); }
       }
-      notifyDue();
-    }
 
+      if (typeof notifyDue === 'function') {
+        try { notifyDue(); }
+        catch (e) { console.error('[notifyDue]', e); }
+      }
+    }
        /* =========================================================================
    HOME SUB-ACCOUNTS DATABASE ('aq_own2', 'aq_standalone_accounts', 'aq_paid')
    ========================================================================= */
@@ -5868,6 +5913,15 @@ function restoreAutoWeeklyBackup() {
 
       let editId = null;
 
+      let __subdbResetTimer = null;
+
+      function clearSubdbResetTimer() {
+        if (__subdbResetTimer) {
+          clearTimeout(__subdbResetTimer);
+          __subdbResetTimer = null;
+        }
+      }
+
       function updateOpenLabel() {
         const b = $("subdb_open");
         if (b) b.textContent = "📋 قائمة الحسابات (" + fmt(accounts.length) + ")";
@@ -5875,76 +5929,102 @@ function restoreAutoWeeklyBackup() {
 
       function renderSubList() {
         updateOpenLabel();
-        if (!$("subdb_list")) return;
-        const m = $("subdb_mo").value || curMonth;
+        const listEl = $("subdb_list");
+        if (!listEl) return;
+
+        const m = ($("subdb_mo") && $("subdb_mo").value) || curMonth;
         const pm = paid[m] || {};
-        const q = norm($("subdb_q").value);
-        const fo = $("subdb_fo").value;
-        const fs = $("subdb_fs").value;
-        const fp = $("subdb_fp").value;
+        const q = norm(($("subdb_q") && $("subdb_q").value) || "");
+        const fo = $("subdb_fo") ? $("subdb_fo").value : "";
+        const fs = $("subdb_fs") ? $("subdb_fs").value : "";
+        const fp = $("subdb_fp") ? $("subdb_fp").value : "";
 
         const rows = accounts.filter(r =>
-          (!q || norm(`${r.n} ${r.t || ""}`).includes(q)) &&
-          (!fo || r.o == fo) &&
-          (!fs || r.s == fs) &&
-          (!fp || (fp == "1") == !!pm[r.id])
+          (!q || norm(`${r.n || ""} ${r.t || ""}`).includes(q)) &&
+          (!fo || String(r.o) === String(fo)) &&
+          (!fs || String(r.s) === String(fs)) &&
+          (!fp || (fp === "1") === Boolean(pm[r.id]))
         );
 
         let tot = 0, ps = 0;
-        accounts.forEach(r => { tot += Number(r.a) || 0; if (pm[r.id]) ps += Number(r.a) || 0; });
-        $("subdb_s1").textContent = fmt(accounts.length);
-        $("subdb_s2").textContent = fmt(tot);
-        $("subdb_s3").textContent = fmt(ps);
-        $("subdb_s4").textContent = fmt(tot - ps);
+        accounts.forEach(r => {
+          const amt = Number(r.a) || 0;
+          tot += amt;
+          if (pm[r.id]) ps += amt;
+        });
 
-        $("subdb_list").innerHTML = rows.map(r => {
+        if ($("subdb_s1")) $("subdb_s1").textContent = fmt(accounts.length);
+        if ($("subdb_s2")) $("subdb_s2").textContent = fmt(tot);
+        if ($("subdb_s3")) $("subdb_s3").textContent = fmt(ps);
+        if ($("subdb_s4")) $("subdb_s4").textContent = fmt(tot - ps);
+
+        listEl.innerHTML = rows.map(r => {
+          const rid = esc(r.id);
           if (editId !== null && String(r.id) === String(editId)) {
             return `
           <div class="subdb-row subdb-noprint">
-            <input class="subdb-en" data-i="${r.id}" value="${esc(r.n)}" maxlength="80" aria-label="اسم الحساب">
+            <input class="subdb-en" data-i="${rid}" value="${esc(r.n)}" maxlength="80" aria-label="اسم الحساب">
             <button type="button" class="btn btn-primary btn-sm" id="subdb_esv">حفظ</button>
             <button type="button" class="btn btn-ghost btn-sm" id="subdb_ecn">إلغاء</button>
           </div>`;
           }
+          const isPaid = Boolean(pm[r.id]);
+          const statusCls = esc(r.s || "");
           return `
-          <label class="subdb-row ${pm[r.id] ? "p" : ""}">
-            <input type="checkbox" data-i="${r.id}" ${pm[r.id] ? "checked" : ""}>
-            <span class="subdb-n">
-              <b>${esc(r.n)} <span class="subdb-num">#${r.id}</span></b>
-              <small>${esc(O[r.o] || "")}${r.t ? " · " + esc(r.t) : ""}${r.d ? " · يوم " + r.d : ""}<span class="subdb-ps"> · ${pm[r.id] ? "مسدد" : "غير مسدد"}</span></small>
+          <label class="subdb-row ${isPaid ? "p" : ""}">
+            <input type="checkbox" data-i="${rid}" ${isPaid ? "checked" : ""}>
+            <span class="subdb-n min-w-0">
+              <b class="break-words">${esc(r.n)} <span class="subdb-num">#${rid}</span></b>
+              <small class="break-words">${esc(O[r.o] || "")}${r.t ? " · " + esc(r.t) : ""}${r.d ? " · يوم " + esc(r.d) : ""}<span class="subdb-ps"> · ${isPaid ? "مسدد" : "غير مسدد"}</span></small>
             </span>
-            <span class="subdb-a">
+            <span class="subdb-a shrink-0">
               <b>${fmt(r.a)}</b>
-              <span class="subdb-t ${r.s}">${S[r.s] || r.s}</span>
+              <span class="subdb-t ${statusCls}">${esc(S[r.s] || r.s)}</span>
             </span>
-            <button type="button" class="subdb-ed subdb-noprint" data-e="${r.id}" title="تعديل اسم الحساب" aria-label="تعديل اسم الحساب">✎</button>
+            <button type="button" class="subdb-ed subdb-noprint shrink-0" data-e="${rid}" title="تعديل اسم الحساب" aria-label="تعديل اسم الحساب">✎</button>
           </label>`;
         }).join("") || "<p class='text-center muted py-4'>لا توجد نتائج</p>";
       }
 
       function mgOwners() {
-        if (!$("subdb_mgl") || !$("subdb_mv")) return;
+        const mgl = $("subdb_mgl");
+        const mv = $("subdb_mv");
+        if (!mgl || !mv) return;
+
         const ks = Object.keys(O);
-        $("subdb_mgl").innerHTML = ks.map(k => `
+        mgl.innerHTML = ks.map(k => {
+          const count = accounts.filter(r => String(r.o) === String(k)).length;
+          return `
           <div class="subdb-row">
-            <input class="rn" data-k="${k}" value="${esc(O[k])}" style="flex:1">
-            <span class="subdb-num">${accounts.filter(r => r.o == k).length} حساب</span>
-            <button type="button" class="btn btn-warn-soft btn-sm dl" data-k="${k}">حذف</button>
+            <input class="rn" data-k="${esc(k)}" value="${esc(O[k])}" style="flex:1">
+            <span class="subdb-num">${fmt(count)} حساب</span>
+            <button type="button" class="btn btn-warn-soft btn-sm dl" data-k="${esc(k)}">حذف</button>
           </div>
-        `).join("");
-        const v = $("subdb_mv").value;
-        $("subdb_mv").innerHTML = ks.map(k => `<option value="${k}">${esc(O[k])}</option>`).join("");
-        if (O[v]) $("subdb_mv").value = v;
+        `;
+        }).join("");
+
+        const prevVal = mv.value;
+        mv.innerHTML = ks.map(k => `<option value="${esc(k)}">${esc(O[k])}</option>`).join("");
+        if (prevVal && Object.prototype.hasOwnProperty.call(O, prevVal)) {
+          mv.value = prevVal;
+        }
       }
 
       /* ---------- تعديل اسم الحساب ---------- */
       function saveEdit() {
-        const inp = $("subdb_list") && $("subdb_list").querySelector(".subdb-en");
+        const listEl = $("subdb_list");
+        const inp = listEl && listEl.querySelector(".subdb-en");
         if (!inp) return;
         const n = inp.value.trim().replace(/\s+/g, " ");
-        if (!n) { inp.focus(); return; }
+        if (!n) {
+          inp.focus();
+          return;
+        }
         const r = accounts.find(x => String(x.id) === String(inp.dataset.i));
-        if (r && r.n !== n) { r.n = n; sv("aq_standalone_accounts", accounts); }
+        if (r && r.n !== n) {
+          r.n = n;
+          sv("aq_standalone_accounts", accounts);
+        }
         editId = null;
         renderSubList();
       }
@@ -5953,21 +6033,36 @@ function restoreAutoWeeklyBackup() {
       function printSubList() {
         editId = null;
         renderSubList();
-        const m = $("subdb_mo").value || curMonth;
-        const fo = $("subdb_fo"), fs = $("subdb_fs"), fp = $("subdb_fp"), qv = $("subdb_q").value.trim();
+
+        const m = ($("subdb_mo") && $("subdb_mo").value) || curMonth;
+        const fo = $("subdb_fo"), fs = $("subdb_fs"), fp = $("subdb_fp");
+        const qv = $("subdb_q") ? $("subdb_q").value.trim() : "";
+
         const parts = ["الشهر: " + m];
-        if (fo.value) parts.push("التابعية: " + fo.options[fo.selectedIndex].text);
-        if (fs.value) parts.push("الحالة: " + fs.options[fs.selectedIndex].text);
-        if (fp.value) parts.push(fp.value === "1" ? "المسدد فقط" : "غير المسدد فقط");
+        if (fo && fo.value && fo.selectedIndex >= 0) parts.push("التابعية: " + fo.options[fo.selectedIndex].text);
+        if (fs && fs.value && fs.selectedIndex >= 0) parts.push("الحالة: " + fs.options[fs.selectedIndex].text);
+        if (fp && fp.value) parts.push(fp.value === "1" ? "المسدد فقط" : "غير المسدد فقط");
         if (qv) parts.push("بحث: " + qv);
-        const cnt = $("subdb_list").querySelectorAll(".subdb-row").length;
-        $("subdb_ph").innerHTML =
-          `<h2 style="margin:0 0 4px;font-size:20px;font-weight:800">قائمة الحسابات التابعة</h2>` +
-          `<p style="margin:0 0 10px;font-size:13px">${esc(parts.join(" · "))} · عدد النتائج: ${fmt(cnt)} · ${esc(new Date().toLocaleDateString("ar-IQ"))}</p>`;
+
+        const cnt = $("subdb_list") ? $("subdb_list").querySelectorAll(".subdb-row").length : 0;
+        if ($("subdb_ph")) {
+          $("subdb_ph").innerHTML =
+            `<h2 style="margin:0 0 4px;font-size:20px;font-weight:800">قائمة الحسابات التابعة</h2>` +
+            `<p style="margin:0 0 10px;font-size:13px">${esc(parts.join(" · "))} · عدد النتائج: ${fmt(cnt)} · ${esc(new Date().toLocaleDateString("ar-IQ"))}</p>`;
+        }
+
         document.body.classList.add("subdb-printing");
-        const done = () => { document.body.classList.remove("subdb-printing"); window.removeEventListener("afterprint", done); };
+        let cleaned = false;
+        const done = () => {
+          if (cleaned) return;
+          cleaned = true;
+          document.body.classList.remove("subdb-printing");
+          window.removeEventListener("afterprint", done);
+        };
         window.addEventListener("afterprint", done);
-        try { window.print(); } catch (e) { done(); }
+        try { window.print(); }
+        catch (_) { done(); }
+        setTimeout(done, 1500);
       }
 
       /* ---------- النافذة المنبثقة ---------- */
@@ -5976,7 +6071,7 @@ function restoreAutoWeeklyBackup() {
       function openSubModal(q) {
         const m = ensureModal();
         fillOwners();
-        $("subdb_q").value = q || "";
+        if ($("subdb_q")) $("subdb_q").value = q || "";
         editId = null;
         m.style.display = "flex";
         document.body.style.overflow = "hidden";
@@ -5984,6 +6079,12 @@ function restoreAutoWeeklyBackup() {
       }
 
       function closeSubModal() {
+        clearSubdbResetTimer();
+        const rsBtn = document.getElementById("subdb_rs");
+        if (rsBtn) {
+          rsBtn.dataset.c = "0";
+          rsBtn.textContent = "تصفير تأشيرات هذا الشهر";
+        }
         const m = modalEl();
         if (!m) return;
         m.style.display = "none";
@@ -5993,23 +6094,38 @@ function restoreAutoWeeklyBackup() {
       }
 
       function bindModalEvents(modal) {
+        if (!modal || modal.dataset.bound === "1") return;
+        modal.dataset.bound = "1";
+
         modal.addEventListener("change", e => {
-          if (e.target && e.target.closest && e.target.closest("#subdb_list")) {
-            const chk = e.target.closest('input[type="checkbox"]');
-            const m = $("subdb_mo").value || curMonth;
+          const target = e.target;
+          if (!target || !target.closest) return;
+
+          if (target.closest("#subdb_list")) {
+            const chk = target.closest('input[type="checkbox"]');
+            const m = ($("subdb_mo") && $("subdb_mo").value) || curMonth;
             const i = chk && chk.dataset ? chk.dataset.i : null;
             if (!i) return;
             paid[m] = paid[m] || {};
-            if (chk.checked) paid[m][i] = 1; else delete paid[m][i];
+            if (chk.checked) paid[m][i] = 1;
+            else delete paid[m][i];
             sv("aq_paid", paid);
             renderSubList();
             return;
           }
-          if (e.target && e.target.closest && e.target.closest("#subdb_mgl") && e.target.classList.contains("rn")) {
-            const k = e.target.dataset.k, n = e.target.value.trim();
-            if (!k) return;
-            if (!n || Object.keys(O).some(x => x != k && O[x] == n)) { e.target.value = O[k]; return; }
-            O[k] = n; sv("aq_own2", O); fillOwners(); renderSubList();
+
+          if (target.closest("#subdb_mgl") && target.classList.contains("rn")) {
+            const k = target.dataset.k;
+            const n = target.value.trim();
+            if (!k || !Object.prototype.hasOwnProperty.call(O, k)) return;
+            if (!n || Object.keys(O).some(x => String(x) !== String(k) && O[x] === n)) {
+              target.value = O[k];
+              return;
+            }
+            O[k] = n;
+            sv("aq_own2", O);
+            fillOwners();
+            renderSubList();
           }
         });
 
@@ -6020,14 +6136,31 @@ function restoreAutoWeeklyBackup() {
         });
 
         modal.addEventListener("keydown", e => {
-          if (e.target && e.target.classList && e.target.classList.contains("subdb-en")) {
-            if (e.key === "Enter") { e.preventDefault(); saveEdit(); }
-            else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); editId = null; renderSubList(); }
+          const target = e.target;
+          if (target && target.classList && target.classList.contains("subdb-en")) {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              saveEdit();
+            } else if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              editId = null;
+              renderSubList();
+            }
+            return;
+          }
+
+          if (e.key === "Escape" && modal.style.display === "flex") {
+            e.preventDefault();
+            closeSubModal();
           }
         });
 
         modal.addEventListener("click", e => {
-          if (e.target === modal) { closeSubModal(); return; }
+          if (e.target === modal) {
+            closeSubModal();
+            return;
+          }
           const btn = e.target && e.target.closest ? e.target.closest("button") : null;
           if (!btn) return;
 
@@ -6038,8 +6171,12 @@ function restoreAutoWeeklyBackup() {
           } else if (btn.classList.contains("subdb-ed")) {
             editId = btn.dataset.e;
             renderSubList();
-            const el = $("subdb_list").querySelector(".subdb-en");
-            if (el) { el.focus(); el.select(); }
+            const el = $("subdb_list") && $("subdb_list").querySelector(".subdb-en");
+            if (el) {
+              el.focus();
+              el.select();
+              el.scrollIntoView({ block: "nearest" });
+            }
           } else if (btn.id === "subdb_esv") {
             saveEdit();
           } else if (btn.id === "subdb_ecn") {
@@ -6047,44 +6184,94 @@ function restoreAutoWeeklyBackup() {
             renderSubList();
           } else if (btn.id === "subdb_ab") {
             const p = $("subdb_add");
-            p.style.display = p.style.display === "flex" ? "none" : "flex";
+            if (p) p.style.display = p.style.display === "flex" ? "none" : "flex";
           } else if (btn.id === "subdb_asv") {
-            const n = $("subdb_an").value.trim(), a = +$("subdb_aa").value;
+            const n = $("subdb_an") ? $("subdb_an").value.trim() : "";
+            const a = $("subdb_aa") ? Number($("subdb_aa").value) : 0;
             if (!n || !a) return;
-            const maxId = accounts.reduce((m, x) => Math.max(m, x.id), 0);
-            accounts.push({ id: maxId + 1, n, a, d: +$("subdb_ad").value || 0, s: $("subdb_as").value, o: $("subdb_ao").value, t: $("subdb_at").value.trim() });
+            const maxId = accounts.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0);
+            accounts.push({
+              id: maxId + 1,
+              n,
+              a,
+              d: $("subdb_ad") ? (Number($("subdb_ad").value) || 0) : 0,
+              s: $("subdb_as") ? $("subdb_as").value : "",
+              o: $("subdb_ao") ? $("subdb_ao").value : "",
+              t: $("subdb_at") ? $("subdb_at").value.trim() : ""
+            });
             sv("aq_standalone_accounts", accounts);
-            ["subdb_an", "subdb_aa", "subdb_ad", "subdb_at"].forEach(id => $(id).value = "");
-            $("subdb_add").style.display = "none";
+            ["subdb_an", "subdb_aa", "subdb_ad", "subdb_at"].forEach(id => {
+              if ($(id)) $(id).value = "";
+            });
+            if ($("subdb_add")) $("subdb_add").style.display = "none";
             renderSubList();
           } else if (btn.id === "subdb_ob") {
             const p = $("subdb_addo");
-            p.style.display = p.style.display === "flex" ? "none" : "flex";
+            if (p) p.style.display = p.style.display === "flex" ? "none" : "flex";
           } else if (btn.id === "subdb_osv") {
-            const n = $("subdb_no").value.trim();
+            const n = $("subdb_no") ? $("subdb_no").value.trim() : "";
             if (!n || Object.values(O).includes(n)) return;
             const k = "x" + Date.now();
-            O[k] = n; sv("aq_own2", O); fillOwners(); $("subdb_ao").value = k; $("subdb_no").value = ""; $("subdb_addo").style.display = "none"; mgOwners(); renderSubList();
+            O[k] = n;
+            sv("aq_own2", O);
+            fillOwners();
+            if ($("subdb_ao")) $("subdb_ao").value = k;
+            if ($("subdb_no")) $("subdb_no").value = "";
+            if ($("subdb_addo")) $("subdb_addo").style.display = "none";
+            mgOwners();
+            renderSubList();
           } else if (btn.id === "subdb_mb") {
             const p = $("subdb_mgr");
-            p.style.display = p.style.display === "flex" ? "none" : "flex";
-            mgOwners();
+            if (p) {
+              p.style.display = p.style.display === "flex" ? "none" : "flex";
+              mgOwners();
+            }
           } else if (btn.classList.contains("dl") && btn.dataset.k) {
-            const k = btn.dataset.k, ks = Object.keys(O), own = accounts.filter(r => r.o == k), t = $("subdb_mv").value, m = $("subdb_mm");
-            if (ks.length < 2) { m.textContent = "لا يمكن حذف التابعية الوحيدة"; return; }
-            if (own.length && t == k) { m.textContent = "اختر تابعية أخرى لنقل الحسابات إليها"; return; }
-            if (btn.dataset.c != 1) { btn.dataset.c = 1; btn.textContent = "تأكيد الحذف"; return; }
-            if (own.length) { own.forEach(r => r.o = t); sv("aq_standalone_accounts", accounts); }
-            delete O[k]; sv("aq_own2", O); m.textContent = ""; fillOwners(); mgOwners(); renderSubList();
-          } else if (btn.id === "subdb_rs") {
-            if (btn.dataset.c != 1) {
-              btn.dataset.c = 1; btn.textContent = "اضغط مرة أخرى لتأكيد التصفير";
-              setTimeout(() => { btn.dataset.c = 0; btn.textContent = "تصفير تأشيرات هذا الشهر"; }, 3000);
+            const k = btn.dataset.k;
+            const ks = Object.keys(O);
+            const own = accounts.filter(r => String(r.o) === String(k));
+            const t = $("subdb_mv") ? $("subdb_mv").value : "";
+            const m = $("subdb_mm");
+            if (ks.length < 2) {
+              if (m) m.textContent = "لا يمكن حذف التابعية الوحيدة";
               return;
             }
-            delete paid[$("subdb_mo").value || curMonth];
+            if (own.length && String(t) === String(k)) {
+              if (m) m.textContent = "اختر تابعية أخرى لنقل الحسابات إليها";
+              return;
+            }
+            if (btn.dataset.c !== "1") {
+              btn.dataset.c = "1";
+              btn.textContent = "تأكيد الحذف";
+              return;
+            }
+            if (own.length) {
+              own.forEach(r => { r.o = t; });
+              sv("aq_standalone_accounts", accounts);
+            }
+            delete O[k];
+            sv("aq_own2", O);
+            if (m) m.textContent = "";
+            fillOwners();
+            mgOwners();
+            renderSubList();
+          } else if (btn.id === "subdb_rs") {
+            if (btn.dataset.c !== "1") {
+              btn.dataset.c = "1";
+              btn.textContent = "اضغط مرة أخرى لتأكيد التصفير";
+              clearSubdbResetTimer();
+              __subdbResetTimer = setTimeout(() => {
+                btn.dataset.c = "0";
+                btn.textContent = "تصفير تأشيرات هذا الشهر";
+              }, 3000);
+              return;
+            }
+            clearSubdbResetTimer();
+            const mVal = ($("subdb_mo") && $("subdb_mo").value) || curMonth;
+            delete paid[mVal];
             sv("aq_paid", paid);
-            btn.dataset.c = 0; btn.textContent = "تصفير تأشيرات هذا الشهر";
+            btn.dataset.c = "0";
+            btn.textContent = "تصفير تأشيرات هذا الشهر";
             renderSubList();
           }
         });
