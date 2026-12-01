@@ -496,18 +496,12 @@ td { font-variant-numeric: tabular-nums; }
   padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
 }
 .subdb-dlg {
-  width: 100%;
-  max-width: 760px;
-  max-height: 92vh;
-  max-height: 92dvh;
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  box-shadow: var(--shadow);
-  overflow: hidden;
+  max-height: 90dvh;
+}
+
+.field-input, .field-select, .field-textarea {
+  font-size: 16px;
+  scroll-margin-bottom: 96px;
 }
 .subdb-dhead {
   display: flex;
@@ -524,6 +518,8 @@ td { font-variant-numeric: tabular-nums; }
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+scroll-padding-bottom: 96px;
 }
 .subdb-modal .subdb-list { max-height: none; overflow: visible; }
 .subdb-ph, .subdb-ps { display: none; }
@@ -1062,6 +1058,7 @@ td { font-variant-numeric: tabular-nums; }
           localStorage.setItem(sdKey, todayISO());
         }
         localStorage.setItem(targetKey, JSON.stringify(DB));
+        ensureAutoWeeklyBackup();
       } catch (err) {
         console.error('Failed to save store:', err);
         showToast('تعذر حفظ البيانات في المتصفح');
@@ -4918,7 +4915,61 @@ document.addEventListener('click', function (e) {
         }
       });
     }
+function ensureAutoWeeklyBackup() {
+  try {
+    if (!DB || (!Array.isArray(DB.sales) && !Array.isArray(DB.customers))) return;
+    if (!DB.sales.length && !DB.customers.length && !DB.inventory.length && !DB.investors.length) return;
 
+    const baseKey = getEffectiveStorageKey();
+    const autoKey = `${baseKey}_auto_weekly`;
+    const metaKey = `${baseKey}_auto_weekly_meta`;
+    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+
+    let lastMeta = null;
+    try { lastMeta = JSON.parse(localStorage.getItem(metaKey) || 'null'); } catch (_) {}
+
+    const lastTime = lastMeta && Number(lastMeta.savedAt) ? Number(lastMeta.savedAt) : 0;
+    if (!lastTime || (Date.now() - lastTime) >= sevenDaysMs) {
+      const snapshotObj = {
+        savedAt: Date.now(),
+        savedLabel: nowStamp(),
+        data: DB
+      };
+      localStorage.setItem(autoKey, JSON.stringify(snapshotObj));
+      localStorage.setItem(metaKey, JSON.stringify({
+        savedAt: snapshotObj.savedAt,
+        savedLabel: snapshotObj.savedLabel
+      }));
+    }
+  } catch (err) {
+    console.warn('Auto weekly backup skipped:', err);
+  }
+}
+
+function restoreAutoWeeklyBackup() {
+  requestConfirm('سيتم استبدال البيانات الحالية بالنسخة التلقائية الأسبوعية المحفوظة. متابعة؟', () => {
+    try {
+      const baseKey = getEffectiveStorageKey();
+      const autoKey = `${baseKey}_auto_weekly`;
+      const raw = localStorage.getItem(autoKey);
+      if (!raw) {
+        showToast('لا توجد نسخة تلقائية أسبوعية محفوظة بعد');
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      const payloadData = parsed && parsed.data ? parsed.data : parsed;
+      try { localStorage.setItem(`${baseKey}_pre_import`, JSON.stringify(DB)); } catch (_) {}
+      DB = normalizeStore(payloadData);
+      saveStore();
+      applyTheme();
+      logAudit('system', 'تمت استعادة النسخة الاحتياطية التلقائية الأسبوعية');
+      showToast('تمت استعادة النسخة التلقائية بنجاح');
+      renderApp();
+    } catch (_) {
+      showToast('تعذر استعادة النسخة التلقائية');
+    }
+  });
+}
     function confirmResetSeedData() {
       requestConfirm('سيتم مسح جميع البيانات والعمليات الحالية وإعادة التطبيق كجديد فارغ تماماً. هل تريد المتابعة؟', () => {
         DB = createSeedData();
@@ -4956,9 +5007,10 @@ document.addEventListener('click', function (e) {
             <h3 class="text-base font-extrabold mb-1">استرجاع تلقائي</h3>
             <p class="text-xs muted mb-3">لقطة أول تعديل في كل يوم، ونسخة ما قبل آخر استيراد.</p>
             <div class="flex gap-2 flex-wrap">
-              <button type="button" class="btn btn-outline btn-sm" onclick="restoreSnapshot('_snap')" ${hasDailySnap ? '' : 'disabled'}>↩️ لقطة اليوم</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="restoreSnapshot('_pre_import')" ${hasPreImport ? '' : 'disabled'}>↩️ ما قبل الاستيراد</button>
-            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="restoreSnapshot('_snap')" ${hasDailySnap ? '' : 'disabled'}>↩️ لقطة اليوم</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="restoreSnapshot('_pre_import')" ${hasPreImport ? '' : 'disabled'}>↩️ ما قبل الاستيراد</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="restoreAutoWeeklyBackup()">🗓️ النسخة التلقائية الأسبوعية</button>
+          </div>
           </div>
 
           <div class="app-card p-5">
