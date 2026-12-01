@@ -483,6 +483,94 @@ td { font-variant-numeric: tabular-nums; }
 .subdb-t.s { color: var(--warn); }
 .subdb-t.l { color: #b45309; }
 .subdb-num { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+#subdb_hq { flex: 1 1 190px; min-width: 0; }
+/* نافذة الحسابات المنبثقة */
+.subdb-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 18, 22, 0.55);
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+}
+.subdb-dlg {
+  width: 100%;
+  max-width: 760px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.subdb-dhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.subdb-dact { display: flex; gap: 6px; flex-wrap: wrap; }
+.subdb-body {
+  padding: 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.subdb-modal .subdb-list { max-height: none; overflow: visible; }
+.subdb-ph, .subdb-ps { display: none; }
+.subdb-ed {
+  flex: none;
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.subdb-en {
+  flex: 1 1 140px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+@media print {
+  body.subdb-printing > *:not(#subdbModal) { display: none !important; }
+  body.subdb-printing #subdbModal {
+    position: static !important; display: block !important;
+    background: #fff !important; padding: 0 !important;
+  }
+  body.subdb-printing .subdb-dlg {
+    max-width: none !important; max-height: none !important; overflow: visible !important;
+    border: 0 !important; box-shadow: none !important; background: #fff !important; color: #000 !important;
+  }
+  body.subdb-printing .subdb-body { overflow: visible !important; padding: 0 !important; }
+  body.subdb-printing .subdb-noprint { display: none !important; }
+  body.subdb-printing .subdb-ph { display: block !important; color: #000 !important; }
+  body.subdb-printing .subdb-ps { display: inline !important; }
+  body.subdb-printing .subdb-row, body.subdb-printing .subdb-stat {
+    background: #fff !important; color: #000 !important;
+    border: 1px solid #cbd5e1 !important; opacity: 1 !important; break-inside: avoid;
+  }
+  body.subdb-printing .subdb-row input[type="checkbox"] { display: none !important; }
+  body.subdb-printing .subdb-n small, body.subdb-printing .subdb-num,
+  body.subdb-printing .subdb-stat small { color: #334155 !important; }
+}
   </style> 
   </style>
 </head>
@@ -5604,7 +5692,15 @@ document.addEventListener('click', function (e) {
         if (O[b] !== undefined) $("subdb_ao").value = b;
       }
 
+      let editId = null;
+
+      function updateOpenLabel() {
+        const b = $("subdb_open");
+        if (b) b.textContent = "📋 قائمة الحسابات (" + fmt(accounts.length) + ")";
+      }
+
       function renderSubList() {
+        updateOpenLabel();
         if (!$("subdb_list")) return;
         const m = $("subdb_mo").value || curMonth;
         const pm = paid[m] || {};
@@ -5627,19 +5723,29 @@ document.addEventListener('click', function (e) {
         $("subdb_s3").textContent = fmt(ps);
         $("subdb_s4").textContent = fmt(tot - ps);
 
-        $("subdb_list").innerHTML = rows.map(r => `
+        $("subdb_list").innerHTML = rows.map(r => {
+          if (editId !== null && String(r.id) === String(editId)) {
+            return `
+          <div class="subdb-row subdb-noprint">
+            <input class="subdb-en" data-i="${r.id}" value="${esc(r.n)}" maxlength="80" aria-label="اسم الحساب">
+            <button type="button" class="btn btn-primary btn-sm" id="subdb_esv">حفظ</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="subdb_ecn">إلغاء</button>
+          </div>`;
+          }
+          return `
           <label class="subdb-row ${pm[r.id] ? "p" : ""}">
             <input type="checkbox" data-i="${r.id}" ${pm[r.id] ? "checked" : ""}>
             <span class="subdb-n">
               <b>${esc(r.n)} <span class="subdb-num">#${r.id}</span></b>
-              <small>${esc(O[r.o] || "")}${r.t ? " · " + esc(r.t) : ""}${r.d ? " · يوم " + r.d : ""}</small>
+              <small>${esc(O[r.o] || "")}${r.t ? " · " + esc(r.t) : ""}${r.d ? " · يوم " + r.d : ""}<span class="subdb-ps"> · ${pm[r.id] ? "مسدد" : "غير مسدد"}</span></small>
             </span>
             <span class="subdb-a">
               <b>${fmt(r.a)}</b>
               <span class="subdb-t ${r.s}">${S[r.s] || r.s}</span>
             </span>
-          </label>
-        `).join("") || "<p class='text-center muted py-4'>لا توجد نتائج</p>";
+            <button type="button" class="subdb-ed subdb-noprint" data-e="${r.id}" title="تعديل اسم الحساب" aria-label="تعديل اسم الحساب">✎</button>
+          </label>`;
+        }).join("") || "<p class='text-center muted py-4'>لا توجد نتائج</p>";
       }
 
       function mgOwners() {
@@ -5657,14 +5763,65 @@ document.addEventListener('click', function (e) {
         if (O[v]) $("subdb_mv").value = v;
       }
 
-      function bindSubEvents() {
-        const mount = $("homeSubAccountsMount");
-        if (!mount || mount.dataset.bound === "1") return;
-        mount.dataset.bound = "1";
+      /* ---------- تعديل اسم الحساب ---------- */
+      function saveEdit() {
+        const inp = $("subdb_list") && $("subdb_list").querySelector(".subdb-en");
+        if (!inp) return;
+        const n = inp.value.trim().replace(/\s+/g, " ");
+        if (!n) { inp.focus(); return; }
+        const r = accounts.find(x => String(x.id) === String(inp.dataset.i));
+        if (r && r.n !== n) { r.n = n; sv("aq_standalone_accounts", accounts); }
+        editId = null;
+        renderSubList();
+      }
 
-        mount.addEventListener("change", e => {
-          if (e.target && (e.target.id === "subdb_list" || (e.target.closest && e.target.closest("#subdb_list")))) {
-            const chk = e.target.closest ? e.target.closest('input[type="checkbox"]') : e.target;
+      /* ---------- الطباعة ---------- */
+      function printSubList() {
+        editId = null;
+        renderSubList();
+        const m = $("subdb_mo").value || curMonth;
+        const fo = $("subdb_fo"), fs = $("subdb_fs"), fp = $("subdb_fp"), qv = $("subdb_q").value.trim();
+        const parts = ["الشهر: " + m];
+        if (fo.value) parts.push("التابعية: " + fo.options[fo.selectedIndex].text);
+        if (fs.value) parts.push("الحالة: " + fs.options[fs.selectedIndex].text);
+        if (fp.value) parts.push(fp.value === "1" ? "المسدد فقط" : "غير المسدد فقط");
+        if (qv) parts.push("بحث: " + qv);
+        const cnt = $("subdb_list").querySelectorAll(".subdb-row").length;
+        $("subdb_ph").innerHTML =
+          `<h2 style="margin:0 0 4px;font-size:20px;font-weight:800">قائمة الحسابات التابعة</h2>` +
+          `<p style="margin:0 0 10px;font-size:13px">${esc(parts.join(" · "))} · عدد النتائج: ${fmt(cnt)} · ${esc(new Date().toLocaleDateString("ar-IQ"))}</p>`;
+        document.body.classList.add("subdb-printing");
+        const done = () => { document.body.classList.remove("subdb-printing"); window.removeEventListener("afterprint", done); };
+        window.addEventListener("afterprint", done);
+        try { window.print(); } catch (e) { done(); }
+      }
+
+      /* ---------- النافذة المنبثقة ---------- */
+      function modalEl() { return document.getElementById("subdbModal"); }
+
+      function openSubModal(q) {
+        const m = ensureModal();
+        fillOwners();
+        $("subdb_q").value = q || "";
+        editId = null;
+        m.style.display = "flex";
+        document.body.style.overflow = "hidden";
+        renderSubList();
+      }
+
+      function closeSubModal() {
+        const m = modalEl();
+        if (!m) return;
+        m.style.display = "none";
+        document.body.style.overflow = "";
+        document.body.classList.remove("subdb-printing");
+        editId = null;
+      }
+
+      function bindModalEvents(modal) {
+        modal.addEventListener("change", e => {
+          if (e.target && e.target.closest && e.target.closest("#subdb_list")) {
+            const chk = e.target.closest('input[type="checkbox"]');
             const m = $("subdb_mo").value || curMonth;
             const i = chk && chk.dataset ? chk.dataset.i : null;
             if (!i) return;
@@ -5682,17 +5839,39 @@ document.addEventListener('click', function (e) {
           }
         });
 
-        mount.addEventListener("input", e => {
+        modal.addEventListener("input", e => {
           if (e.target && ["subdb_q", "subdb_mo", "subdb_fo", "subdb_fs", "subdb_fp"].includes(e.target.id)) {
             renderSubList();
           }
         });
 
-        mount.addEventListener("click", e => {
+        modal.addEventListener("keydown", e => {
+          if (e.target && e.target.classList && e.target.classList.contains("subdb-en")) {
+            if (e.key === "Enter") { e.preventDefault(); saveEdit(); }
+            else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); editId = null; renderSubList(); }
+          }
+        });
+
+        modal.addEventListener("click", e => {
+          if (e.target === modal) { closeSubModal(); return; }
           const btn = e.target && e.target.closest ? e.target.closest("button") : null;
           if (!btn) return;
 
-          if (btn.id === "subdb_ab") {
+          if (btn.id === "subdb_x") {
+            closeSubModal();
+          } else if (btn.id === "subdb_pr") {
+            printSubList();
+          } else if (btn.classList.contains("subdb-ed")) {
+            editId = btn.dataset.e;
+            renderSubList();
+            const el = $("subdb_list").querySelector(".subdb-en");
+            if (el) { el.focus(); el.select(); }
+          } else if (btn.id === "subdb_esv") {
+            saveEdit();
+          } else if (btn.id === "subdb_ecn") {
+            editId = null;
+            renderSubList();
+          } else if (btn.id === "subdb_ab") {
             const p = $("subdb_add");
             p.style.display = p.style.display === "flex" ? "none" : "flex";
           } else if (btn.id === "subdb_asv") {
@@ -5737,61 +5916,104 @@ document.addEventListener('click', function (e) {
         });
       }
 
+      function ensureModal() {
+        let modal = modalEl();
+        if (modal) return modal;
+        modal = document.createElement("div");
+        modal.id = "subdbModal";
+        modal.className = "subdb-modal";
+        modal.innerHTML = `
+          <div class="subdb-dlg" role="dialog" aria-modal="true" aria-label="قائمة الحسابات التابعة">
+            <div class="subdb-dhead subdb-noprint">
+              <h3 class="text-lg font-extrabold m-0">قائمة الحسابات التابعة</h3>
+              <div class="subdb-dact">
+                <button type="button" class="btn btn-primary btn-sm" id="subdb_ab">+ حساب</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="subdb_pr">🖨️ طباعة</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="subdb_x" aria-label="إغلاق">✕</button>
+              </div>
+            </div>
+            <div class="subdb-body">
+              <div id="subdb_ph" class="subdb-ph"></div>
+              <div class="subdb-sum">
+                <div class="subdb-stat"><small>عدد الحسابات</small><b id="subdb_s1">0</b></div>
+                <div class="subdb-stat"><small>مجموع الأقساط</small><b id="subdb_s2">0</b></div>
+                <div class="subdb-stat"><small>المسدد هذا الشهر</small><b id="subdb_s3" style="color:var(--accent)">0</b></div>
+                <div class="subdb-stat"><small>غير المسدد</small><b id="subdb_s4" style="color:var(--warn)">0</b></div>
+              </div>
+              <div class="subdb-bar subdb-noprint">
+                <input id="subdb_q" type="search" placeholder="بحث بالاسم أو الكفيل..." autocomplete="off">
+                <input id="subdb_mo" type="month" value="${curMonth}">
+                <select id="subdb_fo"><option value="">كل التابعيات</option></select>
+                <select id="subdb_fs"><option value="">كل الحالات</option><option value="m">مستمر</option><option value="s">متوقف</option><option value="l">متلكئ</option></select>
+                <select id="subdb_fp"><option value="">الكل</option><option value="0">غير المسدد</option><option value="1">المسدد</option></select>
+                <button type="button" class="btn btn-ghost btn-sm" id="subdb_ob">+ تابعية</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="subdb_mb">إدارة التابعيات</button>
+              </div>
+              <div id="subdb_add" class="subdb-panel subdb-noprint">
+                <input id="subdb_an" placeholder="اسم الحساب">
+                <input id="subdb_aa" type="number" inputmode="numeric" placeholder="قيمة القسط">
+                <input id="subdb_ad" type="number" inputmode="numeric" min="1" max="31" placeholder="يوم التسديد">
+                <select id="subdb_ao"></select>
+                <select id="subdb_as"><option value="m">مستمر</option><option value="s">متوقف</option><option value="l">متلكئ</option></select>
+                <input id="subdb_at" placeholder="ملاحظة / الكفيل">
+                <button type="button" class="btn btn-primary btn-sm" id="subdb_asv">حفظ الحساب</button>
+              </div>
+              <div id="subdb_addo" class="subdb-panel subdb-noprint">
+                <input id="subdb_no" placeholder="اسم التابعية الجديدة">
+                <button type="button" class="btn btn-primary btn-sm" id="subdb_osv">إضافة التابعية</button>
+              </div>
+              <div id="subdb_mgr" class="subdb-panel subdb-noprint" style="flex-direction:column">
+                <b>إدارة التابعيات</b>
+                <p class="muted m-0 text-xs">عدّل الاسم ثم اضغط خارج الحقل لحفظه. عند حذف تابعية تُنقل حساباتها إلى:</p>
+                <select id="subdb_mv"></select>
+                <div id="subdb_mm" class="text-xs" style="color:var(--warn)"></div>
+                <div id="subdb_mgl"></div>
+              </div>
+              <div id="subdb_list" class="subdb-list"></div>
+              <p class="text-center mt-3 mb-0 subdb-noprint">
+                <button type="button" class="btn btn-ghost btn-sm" id="subdb_rs">تصفير تأشيرات هذا الشهر</button>
+              </p>
+            </div>
+          </div>`;
+        document.body.appendChild(modal);
+        bindModalEvents(modal);
+        document.addEventListener("keydown", e => {
+          const m = modalEl();
+          if (e.key === "Escape" && m && m.style.display === "flex") closeSubModal();
+        });
+        return modal;
+      }
+
+      /* ---------- بطاقة الواجهة الرئيسية (بحث + زر فقط) ---------- */
       window.mountHomeSubAccounts = function () {
         const mount = $("homeSubAccountsMount");
         if (!mount) return;
-        mount.dataset.bound = "0";
         mount.innerHTML = `
           <div class="subdb-wrap">
             <div class="subdb-head">
               <h3 class="text-lg font-extrabold m-0">قائمة الحسابات التابعة</h3>
-              <button type="button" class="btn btn-primary btn-sm" id="subdb_ab">+ حساب</button>
+              <button type="button" class="btn btn-primary btn-sm" id="subdb_open"></button>
             </div>
-            <div class="subdb-sum">
-              <div class="subdb-stat"><small>عدد الحسابات</small><b id="subdb_s1">0</b></div>
-              <div class="subdb-stat"><small>مجموع الأقساط</small><b id="subdb_s2">0</b></div>
-              <div class="subdb-stat"><small>المسدد هذا الشهر</small><b id="subdb_s3" style="color:var(--accent)">0</b></div>
-              <div class="subdb-stat"><small>غير المسدد</small><b id="subdb_s4" style="color:var(--warn)">0</b></div>
+            <div class="subdb-bar" style="margin-bottom:0">
+              <input id="subdb_hq" type="search" placeholder="ابحث عن حساب لعرضه..." autocomplete="off">
             </div>
-            <div class="subdb-bar">
-              <input id="subdb_q" type="search" placeholder="بحث بالاسم أو الكفيل...">
-              <input id="subdb_mo" type="month" value="${curMonth}">
-              <select id="subdb_fo"><option value="">كل التابعيات</option></select>
-              <select id="subdb_fs"><option value="">كل الحالات</option><option value="m">مستمر</option><option value="s">متوقف</option><option value="l">متلكئ</option></select>
-              <select id="subdb_fp"><option value="">الكل</option><option value="0">غير المسدد</option><option value="1">المسدد</option></select>
-              <button type="button" class="btn btn-ghost btn-sm" id="subdb_ob">+ تابعية</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="subdb_mb">إدارة التابعيات</button>
-            </div>
-            <div id="subdb_add" class="subdb-panel">
-              <input id="subdb_an" placeholder="اسم الحساب">
-              <input id="subdb_aa" type="number" inputmode="numeric" placeholder="قيمة القسط">
-              <input id="subdb_ad" type="number" inputmode="numeric" min="1" max="31" placeholder="يوم التسديد">
-              <select id="subdb_ao"></select>
-              <select id="subdb_as"><option value="m">مستمر</option><option value="s">متوقف</option><option value="l">متلكئ</option></select>
-              <input id="subdb_at" placeholder="ملاحظة / الكفيل">
-              <button type="button" class="btn btn-primary btn-sm" id="subdb_asv">حفظ الحساب</button>
-            </div>
-            <div id="subdb_addo" class="subdb-panel">
-              <input id="subdb_no" placeholder="اسم التابعية الجديدة">
-              <button type="button" class="btn btn-primary btn-sm" id="subdb_osv">إضافة التابعية</button>
-            </div>
-            <div id="subdb_mgr" class="subdb-panel" style="flex-direction:column">
-              <b>إدارة التابعيات</b>
-              <p class="muted m-0 text-xs">عدّل الاسم ثم اضغط خارج الحقل لحفظه. عند حذف تابعية تُنقل حساباتها إلى:</p>
-              <select id="subdb_mv"></select>
-              <div id="subdb_mm" class="text-xs" style="color:var(--warn)"></div>
-              <div id="subdb_mgl"></div>
-            </div>
-            <div id="subdb_list" class="subdb-list"></div>
-            <p class="text-center mt-3 mb-0">
-              <button type="button" class="btn btn-ghost btn-sm" id="subdb_rs">تصفير تأشيرات هذا الشهر</button>
-            </p>
           </div>
         `;
-        bindSubEvents();
-        fillOwners();
-        renderSubList();
-     };
+        updateOpenLabel();
+        mount.addEventListener("click", e => {
+          if (e.target && e.target.closest && e.target.closest("#subdb_open")) openSubModal("");
+        });
+        mount.addEventListener("input", e => {
+          if (!e.target || e.target.id !== "subdb_hq") return;
+          const v = e.target.value;
+          if (!v.trim()) return;
+          e.target.value = "";
+          openSubModal(v);
+          const q = $("subdb_q");
+          q.focus();
+          try { q.setSelectionRange(v.length, v.length); } catch (_) {}
+        });
+      };
     })();
 
     /* ===== تشغيل التطبيق: يجب أن يكون بعد تعريف كل الدوال ===== */
