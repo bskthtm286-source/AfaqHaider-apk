@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>نظام المبيعات والاستثمار</title>
-    <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0d7a69">
   <link rel="icon" href="icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -454,6 +454,7 @@ td { font-variant-numeric: tabular-nums; }
 }
 .subdb-panel input, .subdb-panel select { flex: 1 1 140px; min-width: 0; }
 .subdb-list { max-height: 460px; overflow-y: auto; }
+.subdb-row.subdb-new { background: var(--accent-soft); outline: 2px solid var(--accent); outline-offset: -2px; transition: background-color .4s ease; }
 .subdb-row {
   display: flex;
   align-items: center;
@@ -496,8 +497,19 @@ td { font-variant-numeric: tabular-nums; }
   padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
 }
 .subdb-dlg {
+  width: 100%;
+  max-width: 760px;
   max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
 }
+.subdb-dhead { flex: none; }
 
 .field-input, .field-select, .field-textarea {
   font-size: 16px;
@@ -514,6 +526,8 @@ td { font-variant-numeric: tabular-nums; }
 }
 .subdb-dact { display: flex; gap: 6px; flex-wrap: wrap; }
 .subdb-body {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 16px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
@@ -523,6 +537,19 @@ scroll-padding-bottom: 96px;
 }
 .subdb-modal .subdb-list { max-height: none; overflow: visible; }
 .subdb-ph, .subdb-ps { display: none; }
+.subdb-del {
+  flex: none;
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid var(--warn);
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.subdb-del.subdb-del-on { background: var(--warn); color: #fff; }
 .subdb-ed {
   flex: none;
   min-width: 40px;
@@ -595,7 +622,7 @@ scroll-padding-bottom: 96px;
       margin-inline: auto;
     }
     .hub-card { align-items: stretch; }
-  </style>
+  </style> 
 </head>
 <body>
   <!-- Top Header -->
@@ -623,7 +650,7 @@ scroll-padding-bottom: 96px;
           <span id="themeIcon">🌓</span>
           <span id="themeLabel">النمط</span>
         </button>
-        <button id="btnCheckUpdates" type="button" class="btn btn-ghost btn-sm hidden" onclick="window.checkForAppUpdate(true)" aria-label="فحص التحديثات" title="فحص التحديثات">
+        <button id="btnCheckUpdates" type="button" class="btn btn-ghost btn-sm hidden" onclick="if (typeof window.checkForAppUpdate === 'function') window.checkForAppUpdate(true); else if (typeof showToast === 'function') showToast('ميزة التحديث غير متاحة حالياً');" aria-label="فحص التحديثات" title="فحص التحديثات">
           <span class="update-icon" aria-hidden="true">↻</span>
           <span>تحديث</span>
         </button>
@@ -5873,10 +5900,12 @@ function restoreAutoWeeklyBackup() {
         catch (e) { console.error('[notifyDue]', e); }
       }
     }
-/* ============================================== */
-    (function initHomeSubAccountsDB() {
-      const SUB_OWNERS_SEED = {"a":"ابو فاطمة","h":"المحل","n":"حنين","o":"محمد","z":"ذو الفقار","k":"كرار"};
-      const SUB_ACCOUNTS_SEED = [{"id":1,"n":"سعد رحيم طريول","a":200000,"d":0,"s":"m","o":"a","t":"","isExtra":false},{"id":2,"n":"فاطمه حازم هادي","a":300000,"d":0,"s":"m","o":"a","t":"","isExtra":false},{"id":3,"n":"احمد صيهود خفيف","a":300000,"d":0,"s":"m","o":"a","t":"كفيل عايد","isExtra":false},{"id":4,"n":"عمار كريم عبد","a":200000,"d":0,"s":"m","o":"a","t":"","isExtra":false},{"id":5,"n":"ناصر جاسم بشنيت","a":40000,"d":0,"s":"m","o":"a","t":"","isExtra":false},{"id":6,"n":"علي حسين حمود","a":50000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":7,"n":"عايد حميد مزهر","a":200000,"d":27,"s":"m","o":"a","t":"","isExtra":false},{"id":8,"n":"احمد دليل عبد","a":300000,"d":27,"s":"m","o":"a","t":"","isExtra":false},{"id":9,"n":"فاطمه محمد مزهر","a":250000,"d":26,"s":"m","o":"a","t":"","isExtra":false},{"id":10,"n":"حصة سمير محمد علي هادي","a":400000,"d":24,"s":"m","o":"a","t":"","isExtra":false},{"id":11,"n":"مقتدى عايد حميد","a":300000,"d":24,"s":"m","o":"a","t":"كفيل عايد","isExtra":false},{"id":12,"n":"حميده صالح حسن","a":100000,"d":17,"s":"m","o":"a","t":"","isExtra":false},{"id":13,"n":"حسين طالب حدود","a":300000,"d":17,"s":"m","o":"a","t":"كفيل عايد","isExtra":false},{"id":14,"n":"هشام مطشر كشاش","a":75000,"d":0,"s":"m","o":"a","t":"سمير","isExtra":false},{"id":15,"n":"محمد جبار سدخان","a":200000,"d":12,"s":"m","o":"a","t":"كفيل عايد","isExtra":false},{"id":16,"n":"حنين جنديل مثكال","a":300000,"d":10,"s":"m","o":"a","t":"","isExtra":false},{"id":17,"n":"ماجد كاظم حسين","a":175000,"d":8,"s":"m","o":"a","t":"","isExtra":false},{"id":18,"n":"احمد مراد سلطان","a":200000,"d":27,"s":"m","o":"a","t":"كفيل عايد","isExtra":false},{"id":19,"n":"هشام فليح حسن","a":50000,"d":23,"s":"m","o":"h","t":"","isExtra":false},{"id":20,"n":"عباس فاضل دليل","a":50000,"d":23,"s":"m","o":"h","t":"","isExtra":false},{"id":21,"n":"اكرم جليل برهان","a":100000,"d":23,"s":"m","o":"h","t":"","isExtra":false},{"id":22,"n":"سعديه هجول عباس","a":100000,"d":20,"s":"m","o":"a","t":"","isExtra":false},{"id":23,"n":"قحطان مدلول منديل","a":100000,"d":20,"s":"m","o":"a","t":"","isExtra":false},{"id":24,"n":"حسين جاسم كاظم","a":200000,"d":19,"s":"m","o":"a","t":"كفيل عايد","isExtra":false},{"id":25,"n":"احمد عباس جبار","a":325000,"d":19,"s":"m","o":"a","t":"","isExtra":false},{"id":26,"n":"عايد حميد مزهر","a":25000,"d":19,"s":"m","o":"a","t":"كفيل عايد","isExtra":false},{"id":27,"n":"عايد حميد مزهر","a":325000,"d":19,"s":"m","o":"a","t":"كفيل عايد","isExtra":false},{"id":28,"n":"علي حسين عجيل","a":25000,"d":19,"s":"s","o":"h","t":"","isExtra":false},{"id":29,"n":"عبدالله ساجت مطير","a":200000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":30,"n":"أمريكا علي فنغش","a":100000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":31,"n":"حسين عباس مدفون","a":50000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":32,"n":"علي عبد الحسين مجهول","a":100000,"d":0,"s":"m","o":"a","t":"","isExtra":false},{"id":33,"n":"ماجد كاظم حسين","a":190000,"d":0,"s":"m","o":"a","t":"","isExtra":false},{"id":34,"n":"احمد عبد الحسين مجهول","a":100000,"d":15,"s":"m","o":"h","t":"","isExtra":false},{"id":35,"n":"منذر إسماعيل مذيور","a":70000,"d":15,"s":"m","o":"h","t":"","isExtra":false},{"id":36,"n":"سمير سلطان مطر","a":100000,"d":12,"s":"m","o":"h","t":"","isExtra":false},{"id":37,"n":"حميد يوسف مايح","a":30000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":38,"n":"سناء مجالد حسين","a":70000,"d":0,"s":"s","o":"h","t":"","isExtra":false},{"id":39,"n":"عباس فاضل دليل","a":50000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":40,"n":"صالح مهدي","a":20000,"d":0,"s":"s","o":"h","t":"","isExtra":false},{"id":41,"n":"وسن ريكان علي","a":100000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":42,"n":"حسنين عبد جاسم نعمه","a":50000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":43,"n":"احمد فرج شهيل","a":50000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":44,"n":"سبطين الحضري","a":100000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":45,"n":"أبو عباس محمد جاسم عبد","a":25000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":46,"n":"كريم قاسم مطر","a":70000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":47,"n":"صالح رياض طالب","a":50000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":48,"n":"سجاد عباس مدفون","a":50000,"d":0,"s":"s","o":"h","t":"","isExtra":false},{"id":49,"n":"سمير سلطان مطر","a":70000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":50,"n":"هشام مطشر كشاش","a":200000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":51,"n":"نجم شون","a":25000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":52,"n":"سناء مجالد حسين","a":40000,"d":0,"s":"s","o":"h","t":"","isExtra":false},{"id":53,"n":"طالب عبد خلف","a":50000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":54,"n":"عايد حميد مزهر","a":40000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":55,"n":"هشام مطشر كشاش","a":100000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":56,"n":"احمد حسان علي","a":50000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":57,"n":"علي سلطان مطر","a":100000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":58,"n":"نور موسى محمد","a":25000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":59,"n":"نصير مجاور عباس","a":100000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":60,"n":"احمد فرج شهيل","a":25000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":61,"n":"سناء مجالد حسين","a":40000,"d":0,"s":"s","o":"h","t":"","isExtra":false},{"id":62,"n":"سناء مجالد حسين","a":35000,"d":0,"s":"s","o":"h","t":"","isExtra":false},{"id":63,"n":"مريم جبار منشد","a":25000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":64,"n":"خالد سلطان مطر","a":50000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":65,"n":"صادق حمود سواري","a":50000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":66,"n":"سناء مجالد حسين","a":100000,"d":0,"s":"s","o":"h","t":"","isExtra":false},{"id":67,"n":"اغنيه مجالد حسين","a":35000,"d":0,"s":"l","o":"h","t":"","isExtra":false},{"id":68,"n":"اغنيه مجالد حسين","a":50000,"d":0,"s":"l","o":"h","t":"","isExtra":false},{"id":69,"n":"سناء مجالد حسين","a":65000,"d":0,"s":"s","o":"h","t":"","isExtra":false},{"id":70,"n":"علي عبد الحسين مجهول","a":100000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":71,"n":"عمار فالح عبد الحسن","a":50000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":72,"n":"سناء مجالد حسين","a":50000,"d":0,"s":"s","o":"h","t":"","isExtra":false},{"id":73,"n":"محمد فرج شهيل","a":50000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":74,"n":"سمير سلطان مطر","a":80000,"d":0,"s":"s","o":"h","t":"","isExtra":false},{"id":75,"n":"ناصر جاسم بشنيت","a":25000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":76,"n":"علي حسين عجيل","a":150000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":77,"n":"احمد محسن صاحب","a":30000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":78,"n":"أسماء حاكم ثامر","a":200000,"d":0,"s":"s","o":"h","t":"","isExtra":false},{"id":79,"n":"سناء مجالد حسين","a":50000,"d":0,"s":"s","o":"h","t":"","isExtra":false},{"id":80,"n":"صامد رحيم شاطي","a":50000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":81,"n":"سناء مجالد حسين","a":30000,"d":0,"s":"s","o":"h","t":"","isExtra":false},{"id":82,"n":"ناصر مجاور عباس","a":90000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":83,"n":"سمير سلطان مطر","a":180000,"d":0,"s":"s","o":"h","t":"","isExtra":false},{"id":84,"n":"رائد عاكول كمين","a":100000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":85,"n":"سمير سلطان مطر","a":150000,"d":0,"s":"s","o":"h","t":"","isExtra":false},{"id":86,"n":"طالب عبد خلف","a":50000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":87,"n":"كاظم ستار","a":40000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":88,"n":"عوده فرج فنغش","a":100000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":89,"n":"عايد حميد مزهر","a":40000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":90,"n":"باسم غزالي عطيه","a":50000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":91,"n":"قاسم جبور حسان","a":100000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":92,"n":"مالك عدنان مدفون","a":50000,"d":0,"s":"m","o":"h","t":"","isExtra":false},{"id":93,"n":"سجاد عباس مدفون","a":50000,"d":0,"s":"s","o":"h","t":"","isExtra":false},{"id":94,"n":"علي هادي","a":200000,"d":0,"s":"m","o":"a","t":"سمير","isExtra":false},{"id":95,"n":"بشرى","a":100000,"d":10,"s":"m","o":"a","t":"سمير","isExtra":false},{"id":96,"n":"سامية حسوني","a":200000,"d":0,"s":"m","o":"a","t":"سمير","isExtra":false},{"id":97,"n":"علي رحيم عبد الزهرة","a":200000,"d":10,"s":"m","o":"a","t":"سمير - كفيل عايد","isExtra":false},{"id":98,"n":"احمد حازم هادي","a":425000,"d":0,"s":"m","o":"a","t":"سمير","isExtra":false},{"id":99,"n":"مصطفى عبد كشيش","a":35000,"d":0,"s":"m","o":"n","t":"","isExtra":false},{"id":100,"n":"ريكان علي فنغش","a":100000,"d":0,"s":"m","o":"n","t":"","isExtra":false},{"id":101,"n":"علي حاكم حسين","a":40000,"d":0,"s":"m","o":"n","t":"","isExtra":false},{"id":102,"n":"علي الحالق ايمن شاكر حميد","a":150000,"d":0,"s":"m","o":"o","t":"","isExtra":false},{"id":103,"n":"علي حسين دليل","a":40000,"d":0,"s":"m","o":"o","t":"","isExtra":false},{"id":104,"n":"مصطفى كريم ساجت","a":50000,"d":0,"s":"m","o":"o","t":"","isExtra":false},{"id":105,"n":"كرار حيدر عباس","a":400000,"d":0,"s":"m","o":"o","t":"","isExtra":false},{"id":106,"n":"عمار سعد حطحوط","a":100000,"d":13,"s":"m","o":"o","t":"","isExtra":false},{"id":107,"n":"حاكم كريم مطر","a":200000,"d":13,"s":"m","o":"o","t":"","isExtra":false},{"id":108,"n":"حسين نعيم سدخان","a":300000,"d":13,"s":"l","o":"o","t":"كفيل عايد","isExtra":false},{"id":109,"n":"علي حسين طوير","a":300000,"d":13,"s":"m","o":"o","t":"","isExtra":false},{"id":110,"n":"علاء أبو كحيله","a":100000,"d":12,"s":"m","o":"o","t":"","isExtra":false},{"id":111,"n":"علي عبد الحسين","a":180000,"d":14,"s":"m","o":"z","t":"","isExtra":false},{"id":112,"n":"محمد عبد اليذ","a":60000,"d":11,"s":"m","o":"z","t":"","isExtra":false},{"id":113,"n":"سحر سلطان مطر","a":60000,"d":11,"s":"m","o":"z","t":"","isExtra":false},{"id":114,"n":"جعفر صالح مجهول","a":60000,"d":11,"s":"m","o":"z","t":"","isExtra":false},{"id":115,"n":"ماجد كاظم حسين","a":120000,"d":11,"s":"m","o":"z","t":"","isExtra":false},{"id":116,"n":"حسين دليل حمادي","a":75000,"d":11,"s":"m","o":"z","t":"","isExtra":false},{"id":117,"n":"فرج مرسال جابر","a":60000,"d":10,"s":"m","o":"z","t":"","isExtra":false},{"id":118,"n":"مهدي حسن شنيور","a":60000,"d":11,"s":"m","o":"k","t":"","isExtra":false},{"id":119,"n":"قحطان مدلول منديل","a":50000,"d":0,"s":"m","o":"k","t":"","isExtra":false},{"id":120,"n":"سبطين علاء حسين","a":50000,"d":0,"s":"m","o":"k","t":"","isExtra":false}];
+      /* ===== قائمة الحسابات التابعة (الواجهة الرئيسية) ===== */
+(function initHomeSubAccountsDB() {
+      if (window.__subdbInit) return; // منع تشغيل القائمة مرتين (سبب تضاعف الحسابات)
+      window.__subdbInit = true;
+      const SUB_OWNERS_SEED = {};
+      const SUB_ACCOUNTS_SEED = [];
 
       const S = { m: "مستمر", s: "متوقف", l: "متلكئ" };
       const $ = id => document.getElementById(id);
@@ -5890,15 +5919,57 @@ function restoreAutoWeeklyBackup() {
       const ld = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch { return null; } };
       const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
+      // مسح لمرة واحدة لبيانات التجربة القديمة (120 حساباً والتابعيات الافتراضية)
+      const SUBDB_VER = "3-empty";
+      try {
+        if (localStorage.getItem("aq_subdb_ver") !== SUBDB_VER) {
+          ["aq_own2", "aq_standalone_accounts", "aq_paid"].forEach(k => localStorage.removeItem(k));
+          localStorage.setItem("aq_subdb_ver", SUBDB_VER);
+        }
+      } catch (_) {}
+
       let O = ld("aq_own2") || Object.assign({}, SUB_OWNERS_SEED);
       let accounts = ld("aq_standalone_accounts") || SUB_ACCOUNTS_SEED.map(a => Object.assign({}, a));
       let paid = ld("aq_paid") || {};
+      if (!O || typeof O !== "object" || Array.isArray(O)) O = {};
+      if (!Array.isArray(accounts)) accounts = [];
+      if (!paid || typeof paid !== "object" || Array.isArray(paid)) paid = {};
+      (function uniqueIds() {
+        const seen = new Set();
+        let mx = accounts.reduce((m, x) => Math.max(m, Number(x && x.id) || 0), 0);
+        accounts = accounts.filter(Boolean).map(r => {
+          if (seen.has(String(r.id))) r = Object.assign({}, r, { id: ++mx });
+          seen.add(String(r.id));
+          return r;
+        });
+      })();
       if (!ld("aq_own2")) sv("aq_own2", O);
       if (!ld("aq_standalone_accounts")) sv("aq_standalone_accounts", accounts);
       if (!ld("aq_paid")) sv("aq_paid", paid);
 
       const norm = s => (s || "").trim().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase();
       const fmt = n => Number(n || 0).toLocaleString("ar-IQ");
+      const toNum = v => {
+        const t = String(v == null ? "" : v)
+          .replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632))
+          .replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776))
+          .replace(/٫/g, ".")
+          .replace(/[٬,،\s]/g, "");
+        const n = Number(t);
+        return isFinite(n) ? n : 0;
+      };
+      let __subdbMsgTimer = null;
+      let __subdbWipeTimer = null;
+      let __subdbDelTimer = null;
+      let __addLock = false;
+      function subMsg(text, ok) {
+        const el = $("subdb_msg");
+        if (!el) return;
+        el.textContent = text || "";
+        el.style.color = ok ? "var(--accent)" : "var(--warn)";
+        clearTimeout(__subdbMsgTimer);
+        if (text) __subdbMsgTimer = setTimeout(() => { el.textContent = ""; }, 5000);
+      }
       const now = new Date();
       const curMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
@@ -5988,8 +6059,11 @@ function restoreAutoWeeklyBackup() {
               <span class="subdb-t ${statusCls}">${safeEsc(S[r.s] || r.s)}</span>
             </span>
             <button type="button" class="subdb-ed subdb-noprint shrink-0" data-e="${rid}" title="تعديل اسم الحساب" aria-label="تعديل اسم الحساب">✎</button>
+            <button type="button" class="subdb-del subdb-noprint shrink-0" data-x="${rid}" title="حذف الحساب" aria-label="حذف الحساب">🗑</button>
           </label>`;
-        }).join("") || "<p class='text-center muted py-4'>لا توجد نتائج</p>";
+        }).join("") || (accounts.length
+          ? "<p class='text-center muted py-4'>لا توجد نتائج مطابقة</p>"
+          : "<p class='text-center muted py-4'>القائمة فارغة. أضف تابعية بزر «+ تابعية» ثم أضف حساباً بزر «+ حساب».</p>");
       }
 
       function mgOwners() {
@@ -5998,7 +6072,7 @@ function restoreAutoWeeklyBackup() {
         if (!mgl || !mv) return;
 
         const ks = Object.keys(O);
-        mgl.innerHTML = ks.map(k => {
+        mgl.innerHTML = ks.length ? ks.map(k => {
           const count = accounts.filter(r => String(r.o) === String(k)).length;
           return `
           <div class="subdb-row">
@@ -6007,11 +6081,12 @@ function restoreAutoWeeklyBackup() {
             <button type="button" class="btn btn-warn-soft btn-sm dl" data-k="${safeEsc(k)}">حذف</button>
           </div>
         `;
-        }).join("");
+        }).join("") : "<p class='muted text-xs m-0'>لا توجد تابعيات بعد.</p>";
 
         const prevVal = mv.value;
-        mv.innerHTML = ks.map(k => `<option value="${safeEsc(k)}">${safeEsc(O[k])}</option>`).join("");
-        if (prevVal && Object.prototype.hasOwnProperty.call(O, prevVal)) {
+        mv.innerHTML = `<option value="__del__">🗑 حذف حساباتها معها</option>` +
+          ks.map(k => `<option value="${safeEsc(k)}">نقل الحسابات إلى: ${safeEsc(O[k])}</option>`).join("");
+        if (prevVal && (prevVal === "__del__" || Object.prototype.hasOwnProperty.call(O, prevVal))) {
           mv.value = prevVal;
         }
       }
@@ -6082,6 +6157,15 @@ function restoreAutoWeeklyBackup() {
         m.style.display = "flex";
         document.body.style.overflow = "hidden";
         renderSubList();
+        if (!Object.keys(O).length) {
+          subMsg("ابدأ بإضافة تابعية من زر «+ تابعية» ثم أضف الحسابات", true);
+          if ($("subdb_addo")) $("subdb_addo").style.display = "flex";
+        }
+        if (q && $("subdb_q")) {
+          const qi = $("subdb_q");
+          qi.focus();
+          try { qi.setSelectionRange(qi.value.length, qi.value.length); } catch (_) {}
+        }
       }
 
       function closeSubModal() {
@@ -6090,6 +6174,12 @@ function restoreAutoWeeklyBackup() {
         if (rsBtn) {
           rsBtn.dataset.c = "0";
           rsBtn.textContent = "تصفير تأشيرات هذا الشهر";
+        }
+        clearTimeout(__subdbWipeTimer);
+        const wBtn = document.getElementById("subdb_wipe");
+        if (wBtn) {
+          wBtn.dataset.c = "0";
+          wBtn.textContent = "حذف جميع الحسابات والتابعيات";
         }
         const m = modalEl();
         if (!m) return;
@@ -6192,17 +6282,47 @@ function restoreAutoWeeklyBackup() {
             const p = $("subdb_add");
             if (p) p.style.display = p.style.display === "flex" ? "none" : "flex";
           } else if (btn.id === "subdb_asv") {
-            const n = $("subdb_an") ? $("subdb_an").value.trim() : "";
-            const a = $("subdb_aa") ? Number($("subdb_aa").value) : 0;
-            if (!n || !a) return;
-            const maxId = accounts.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0);
+            const n = $("subdb_an") ? $("subdb_an").value.trim().replace(/\s+/g, " ") : "";
+            const a = toNum($("subdb_aa") ? $("subdb_aa").value : "");
+            let d = toNum($("subdb_ad") ? $("subdb_ad").value : "");
+            if (!n) {
+              subMsg("اكتب اسم الحساب أولاً", false);
+              if ($("subdb_an")) $("subdb_an").focus();
+              return;
+            }
+            if (!(a > 0)) {
+              subMsg("اكتب قيمة القسط بشكل صحيح (رقم أكبر من صفر)", false);
+              if ($("subdb_aa")) $("subdb_aa").focus();
+              return;
+            }
+            d = Math.round(d);
+            if (d < 0 || d > 31) {
+              subMsg("يوم التسديد يجب أن يكون بين 1 و 31", false);
+              if ($("subdb_ad")) $("subdb_ad").focus();
+              return;
+            }
+            const ownerSel = $("subdb_ao") ? $("subdb_ao").value : "";
+            if (!Object.keys(O).length) {
+              subMsg("أضف تابعية أولاً بزر «+ تابعية» ثم احفظ الحساب", false);
+              if ($("subdb_addo")) $("subdb_addo").style.display = "flex";
+              return;
+            }
+            if (!ownerSel || !Object.prototype.hasOwnProperty.call(O, ownerSel)) {
+              subMsg("اختر التابعية أولاً", false);
+              return;
+            }
+            if (__addLock) return; // يمنع الحفظ المزدوج عند النقر مرتين
+            __addLock = true;
+            setTimeout(() => { __addLock = false; }, 700);
+            const maxId = accounts.reduce((mx, x) => Math.max(mx, Number(x.id) || 0), 0);
+            const newId = maxId + 1;
             accounts.push({
-              id: maxId + 1,
+              id: newId,
               n,
               a,
-              d: $("subdb_ad") ? (Number($("subdb_ad").value) || 0) : 0,
-              s: $("subdb_as") ? $("subdb_as").value : "",
-              o: $("subdb_ao") ? $("subdb_ao").value : "",
+              d,
+              s: $("subdb_as") ? ($("subdb_as").value || "m") : "m",
+              o: ownerSel,
               t: $("subdb_at") ? $("subdb_at").value.trim() : "",
               isExtra: true
             });
@@ -6210,15 +6330,29 @@ function restoreAutoWeeklyBackup() {
             ["subdb_an", "subdb_aa", "subdb_ad", "subdb_at"].forEach(id => {
               if ($(id)) $(id).value = "";
             });
+            // تصفير الفلاتر والبحث حتى لا يختفي الحساب الجديد
+            ["subdb_q", "subdb_fo", "subdb_fs", "subdb_fp"].forEach(id => {
+              if ($(id)) $(id).value = "";
+            });
             if ($("subdb_add")) $("subdb_add").style.display = "none";
             renderSubList();
+            subMsg("✓ تمت إضافة الحساب «" + n + "» وحُفظ بنجاح", true);
+            const chkNew = $("subdb_list") && $("subdb_list").querySelector('input[type="checkbox"][data-i="' + newId + '"]');
+            const rowNew = chkNew && chkNew.closest(".subdb-row");
+            if (rowNew) {
+              rowNew.classList.add("subdb-new");
+              rowNew.scrollIntoView({ block: "center", behavior: "smooth" });
+              setTimeout(() => rowNew.classList.remove("subdb-new"), 4000);
+            }
           } else if (btn.id === "subdb_ob") {
             const p = $("subdb_addo");
             if (p) p.style.display = p.style.display === "flex" ? "none" : "flex";
           } else if (btn.id === "subdb_osv") {
-            const n = $("subdb_no") ? $("subdb_no").value.trim() : "";
-            if (!n || Object.values(O).includes(n)) return;
-            const k = "x" + Date.now();
+            const n = $("subdb_no") ? $("subdb_no").value.trim().replace(/\s+/g, " ") : "";
+            if (!n) { subMsg("اكتب اسم التابعية", false); return; }
+            if (Object.values(O).includes(n)) { subMsg("هذه التابعية موجودة مسبقاً", false); return; }
+            let k = "x" + Date.now();
+            while (Object.prototype.hasOwnProperty.call(O, k)) k += "_";
             O[k] = n;
             sv("aq_own2", O);
             fillOwners();
@@ -6227,6 +6361,7 @@ function restoreAutoWeeklyBackup() {
             if ($("subdb_addo")) $("subdb_addo").style.display = "none";
             mgOwners();
             renderSubList();
+            subMsg("✓ تمت إضافة التابعية «" + n + "»", true);
           } else if (btn.id === "subdb_mb") {
             const p = $("subdb_mgr");
             if (p) {
@@ -6235,33 +6370,98 @@ function restoreAutoWeeklyBackup() {
             }
           } else if (btn.classList.contains("dl") && btn.dataset.k) {
             const k = btn.dataset.k;
-            const ks = Object.keys(O);
+            if (!Object.prototype.hasOwnProperty.call(O, k)) return;
             const own = accounts.filter(r => String(r.o) === String(k));
-            const t = $("subdb_mv") ? $("subdb_mv").value : "";
+            const t = $("subdb_mv") ? $("subdb_mv").value : "__del__";
             const m = $("subdb_mm");
-            if (ks.length < 2) {
-              if (m) m.textContent = "لا يمكن حذف التابعية الوحيدة";
-              return;
-            }
-            if (own.length && String(t) === String(k)) {
-              if (m) m.textContent = "اختر تابعية أخرى لنقل الحسابات إليها";
+            const say = x => { if (m) m.textContent = x; };
+            const del = t === "__del__";
+            if (own.length && !del && (String(t) === String(k) || !Object.prototype.hasOwnProperty.call(O, t))) {
+              say("اختر تابعية أخرى للنقل إليها، أو اختر «حذف حساباتها معها»");
               return;
             }
             if (btn.dataset.c !== "1") {
               btn.dataset.c = "1";
               btn.textContent = "تأكيد الحذف";
+              say(!own.length
+                ? "سيتم حذف التابعية «" + O[k] + "» — اضغط «تأكيد الحذف»"
+                : del
+                  ? "سيتم حذف التابعية «" + O[k] + "» مع " + fmt(own.length) + " حساب نهائياً — اضغط «تأكيد الحذف»"
+                  : "سيتم نقل " + fmt(own.length) + " حساب إلى «" + O[t] + "» ثم حذف التابعية — اضغط «تأكيد الحذف»");
+              clearTimeout(__subdbDelTimer);
+              __subdbDelTimer = setTimeout(() => { say(""); mgOwners(); }, 5000);
               return;
             }
+            clearTimeout(__subdbDelTimer);
             if (own.length) {
-              own.forEach(r => { r.o = t; });
+              if (del) {
+                const gone = new Set(own.map(r => String(r.id)));
+                accounts = accounts.filter(r => String(r.o) !== String(k));
+                Object.keys(paid).forEach(mo => {
+                  if (paid[mo]) gone.forEach(id => { delete paid[mo][id]; });
+                });
+                sv("aq_paid", paid);
+              } else {
+                own.forEach(r => { r.o = t; });
+              }
               sv("aq_standalone_accounts", accounts);
             }
+            const delName = O[k];
             delete O[k];
             sv("aq_own2", O);
-            if (m) m.textContent = "";
+            say("");
             fillOwners();
             mgOwners();
             renderSubList();
+            subMsg("✓ تم حذف التابعية «" + delName + "»", true);
+          } else if (btn.classList.contains("subdb-del")) {
+            e.preventDefault();
+            const id = btn.dataset.x;
+            if (btn.dataset.c !== "1") {
+              btn.dataset.c = "1";
+              btn.textContent = "تأكيد؟";
+              btn.classList.add("subdb-del-on");
+              setTimeout(() => {
+                if (btn.isConnected) {
+                  btn.dataset.c = "0";
+                  btn.textContent = "🗑";
+                  btn.classList.remove("subdb-del-on");
+                }
+              }, 3000);
+              return;
+            }
+            accounts = accounts.filter(r => String(r.id) !== String(id));
+            Object.keys(paid).forEach(mo => { if (paid[mo]) delete paid[mo][id]; });
+            sv("aq_standalone_accounts", accounts);
+            sv("aq_paid", paid);
+            mgOwners();
+            renderSubList();
+            subMsg("✓ تم حذف الحساب", true);
+          } else if (btn.id === "subdb_wipe") {
+            if (btn.dataset.c !== "1") {
+              btn.dataset.c = "1";
+              btn.textContent = "اضغط مرة أخرى لحذف كل شيء";
+              clearTimeout(__subdbWipeTimer);
+              __subdbWipeTimer = setTimeout(() => {
+                btn.dataset.c = "0";
+                btn.textContent = "حذف جميع الحسابات والتابعيات";
+              }, 4000);
+              return;
+            }
+            clearTimeout(__subdbWipeTimer);
+            accounts = [];
+            O = {};
+            paid = {};
+            sv("aq_standalone_accounts", accounts);
+            sv("aq_own2", O);
+            sv("aq_paid", paid);
+            editId = null;
+            btn.dataset.c = "0";
+            btn.textContent = "حذف جميع الحسابات والتابعيات";
+            fillOwners();
+            mgOwners();
+            renderSubList();
+            subMsg("✓ تم حذف جميع الحسابات والتابعيات، القائمة الآن فارغة", true);
           } else if (btn.id === "subdb_rs") {
             if (btn.dataset.c !== "1") {
               btn.dataset.c = "1";
@@ -6319,8 +6519,8 @@ function restoreAutoWeeklyBackup() {
               </div>
               <div id="subdb_add" class="subdb-panel subdb-noprint">
                 <input id="subdb_an" placeholder="اسم الحساب">
-                <input id="subdb_aa" type="number" inputmode="numeric" placeholder="قيمة القسط">
-                <input id="subdb_ad" type="number" inputmode="numeric" min="1" max="31" placeholder="يوم التسديد">
+                <input id="subdb_aa" type="text" inputmode="numeric" autocomplete="off" placeholder="قيمة القسط">
+                <input id="subdb_ad" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="يوم التسديد (1-31)">
                 <select id="subdb_ao"></select>
                 <select id="subdb_as"><option value="m">مستمر</option><option value="s">متوقف</option><option value="l">متلكئ</option></select>
                 <input id="subdb_at" placeholder="ملاحظة / الكفيل">
@@ -6332,14 +6532,16 @@ function restoreAutoWeeklyBackup() {
               </div>
               <div id="subdb_mgr" class="subdb-panel subdb-noprint" style="flex-direction:column">
                 <b>إدارة التابعيات</b>
-                <p class="muted m-0 text-xs">عدّل الاسم ثم اضغط خارج الحقل لحفظه. عند حذف تابعية تُنقل حساباتها إلى:</p>
+                <p class="muted m-0 text-xs">عدّل الاسم ثم اضغط خارج الحقل لحفظه. عند حذف تابعية اختر مصير حساباتها:</p>
                 <select id="subdb_mv"></select>
                 <div id="subdb_mm" class="text-xs" style="color:var(--warn)"></div>
                 <div id="subdb_mgl"></div>
               </div>
+              <div id="subdb_msg" class="text-xs subdb-noprint" style="min-height:18px;margin:6px 2px;font-weight:700" role="status" aria-live="polite"></div>
               <div id="subdb_list" class="subdb-list"></div>
               <p class="text-center mt-3 mb-0 subdb-noprint">
                 <button type="button" class="btn btn-ghost btn-sm" id="subdb_rs">تصفير تأشيرات هذا الشهر</button>
+                <button type="button" class="btn btn-warn-soft btn-sm" id="subdb_wipe">حذف جميع الحسابات والتابعيات</button>
               </p>
             </div>
           </div>`;
